@@ -129,6 +129,8 @@ The current minute comes from a clock interface that emits once a minute while a
 
 `name_key` has a unique index, and the foreign key forbids deleting an activity with records. "At most one running" depends on a setting and is therefore enforced in the domain, inside the commit transaction.
 
+When the setting is turned off, the running record with the latest start stays. If several started in the same minute, the one with the highest `id` stays, which is the one selected last.
+
 ### D8: Saving a record is a calculated plan
 
 Saving works in two steps. A pure function takes the current records, the edited record, the setting for several activities and the current minute, and returns a plan: which records to insert, change and delete. The view shows the plan if it affects other records. After confirmation the plan is calculated again inside the write transaction; if it differs from what was shown, nothing is written and the new plan is shown.
