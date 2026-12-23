@@ -7,7 +7,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 - [ ] 1.1 Create the Gradle project with `:domain`, `:data` and `:app`, the version catalog and the development container, following NextAlarm (design D1); verify that `./gradlew :app:assembleDebug` succeeds in the development container
 - [ ] 1.2 Set up ktlint, detekt, Android lint and coverage reports as in NextAlarm; verify that `./gradlew ktlintCheck detekt lint` passes
 - [ ] 1.3 Add a CI workflow for build, checks and tests, and one that runs `openspec validate --all --strict`; verify that both pass on a pull request
-- [ ] 1.4 Add the GPL-3.0 `LICENSE`, the project rules in `.claude/CLAUDE.adoc`, the project context in `openspec/config.yaml`, and a `README.adoc` with overview and build instructions; verify that the AsciiDoc files render without warnings and the build commands work as written
+- [ ] 1.4 Add the project rules in `.claude/CLAUDE.adoc`, the project context in `openspec/config.yaml`, and a `README.adoc` with overview, build instructions and the license (GPL-3.0); verify that the AsciiDoc files render without warnings and the build commands work as written
 
 ## 2. Time and tracking rules (`:domain`)
 
