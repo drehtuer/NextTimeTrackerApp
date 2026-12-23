@@ -39,6 +39,10 @@ The user SHALL be able to turn on tracking several activities at a time. It SHAL
 - **THEN** only "Reading", the one started last, keeps running
 - **AND** a record of "Travel" from 08:00 to 09:00 exists
 
+#### Scenario: Turned off when both started in the same minute
+- **WHEN** the user selects "Travel" and then "Reading" within the same minute, and later turns the setting off
+- **THEN** only "Reading", the one selected last, keeps running
+
 ### Requirement: Undo a selection
 After every selection the app SHALL offer to undo it for the undo time. Undo SHALL restore exactly what was running before, with the original start times, and SHALL leave no trace of the selection in the records.
 
@@ -106,7 +110,7 @@ While several activities can be tracked at a time, selecting a different activit
 - **AND** undo stops only "Reading", without a record
 
 ### Requirement: Other actions end the undo time
-Changing whether several activities can be tracked, archiving an activity, or opening the view for a record SHALL first make an open selection count and then be carried out.
+Changing whether several activities can be tracked, archiving or deleting an activity, or opening the view for a record SHALL first make an open selection count and then be carried out.
 
 #### Scenario: Setting changed within the undo time
 - **WHEN** the user selects "Work" and turns on tracking several activities within the undo time
@@ -115,6 +119,14 @@ Changing whether several activities can be tracked, archiving an activity, or op
 #### Scenario: Record opened within the undo time
 - **WHEN** the user selects "Work" and opens its record within the undo time
 - **THEN** the record shows "Work", running, and undo is no longer offered
+
+#### Scenario: Activity deleted within the undo time
+- **WHEN** the user selects "Work" and deletes the unused activity "Sport" within the undo time
+- **THEN** "Sport" is gone, "Work" is running and undo is no longer offered
+
+#### Scenario: Selected activity deleted within the undo time
+- **WHEN** the user selects "Sport", which has no records, and tries to delete it within the undo time
+- **THEN** "Sport" is running and is not deleted, and the app offers archiving instead
 
 ### Requirement: Times are kept to the minute
 Every start and end SHALL be recorded as a full minute, with the seconds cut off. A record that would start and end in the same minute SHALL NOT be kept.

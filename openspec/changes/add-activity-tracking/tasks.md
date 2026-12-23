@@ -6,7 +6,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 - [ ] 1.1 Create the Gradle project with `:domain`, `:data` and `:app`, the version catalog and the development container, following NextAlarm (design D1); verify that `./gradlew :app:assembleDebug` succeeds in the development container
 - [ ] 1.2 Set up ktlint, detekt, Android lint and coverage reports as in NextAlarm; verify that `./gradlew ktlintCheck detekt lint` passes
-- [ ] 1.3 Add a CI workflow for build, checks and tests, and one that runs `openspec validate --all --strict`; verify that both pass on a pull request
+- [ ] 1.3 Add a CI workflow for build, checks and tests (the existing `docs-check` workflow already validates OpenSpec); verify that both pass on a pull request
 - [ ] 1.4 Add the project rules in `.claude/CLAUDE.adoc`, the project context in `openspec/config.yaml`, and a `README.adoc` with overview, build instructions and the license (GPL-3.0); verify that the AsciiDoc files render without warnings and the build commands work as written
 
 ## 2. Time and tracking rules (`:domain`)
@@ -14,7 +14,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 - [ ] 2.1 Add the models for activities, records, the pending selection and settings, and a clock interface with a fake; verify with unit tests that times are cut to the minute (design D2)
 - [ ] 2.2 Implement applying a pending selection to the records, including dropping records shorter than a minute; verify with unit tests of start, stop and switch from the `time-tracking` spec
 - [ ] 2.3 Implement selecting, undoing and committing; verify with a test for every row and column of the table in design D5, for expiry, and for undo turned off
-- [ ] 2.4 Implement the settings for several activities and undo time, including turning the first off while several are running; verify with unit tests of the matching scenarios
+- [ ] 2.4 Implement the settings for several activities and undo time, including turning the first off while several are running, also when they started in the same minute; verify with unit tests of the matching scenarios
 - [ ] 2.5 Verify durations with unit tests of every scenario under "Durations are elapsed time", with explicit time zones
 - [ ] 2.6 Implement creating, editing, archiving, restoring and deleting activities with the name rules; verify with unit tests of every scenario in the `activities` spec
 - [ ] 2.7 Start `docs/architecture.adoc` with the modules, the time model and the pending selection; verify that it renders without warnings and is linked from `README.adoc`
