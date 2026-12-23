@@ -1,0 +1,69 @@
+# Tasks
+
+Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the project owner.
+
+## 1. Project setup
+
+- [ ] 1.1 Create the Gradle project with `:domain`, `:data` and `:app`, the version catalog and the development container, following NextAlarm (design D1); verify that `./gradlew :app:assembleDebug` succeeds in the development container
+- [ ] 1.2 Set up ktlint, detekt, Android lint and coverage reports as in NextAlarm; verify that `./gradlew ktlintCheck detekt lint` passes
+- [ ] 1.3 Add a CI workflow for build, checks and tests, and one that runs `openspec validate --all --strict`; verify that both pass on a pull request
+- [ ] 1.4 Add the GPL-3.0 `LICENSE`, the project rules in `.claude/CLAUDE.adoc`, the project context in `openspec/config.yaml`, and a `README.adoc` with overview and build instructions; verify that the AsciiDoc files render without warnings and the build commands work as written
+
+## 2. Time and tracking rules (`:domain`)
+
+- [ ] 2.1 Add the models for activities, records, the pending selection and settings, and a clock interface with a fake; verify with unit tests that times are cut to the minute (design D2)
+- [ ] 2.2 Implement applying a pending selection to the records, including dropping records shorter than a minute; verify with unit tests of start, stop and switch from the `time-tracking` spec
+- [ ] 2.3 Implement selecting, undoing and committing; verify with a test for every row and column of the table in design D5, for expiry, and for undo turned off
+- [ ] 2.4 Implement the settings for several activities and undo time, including turning the first off while several are running; verify with unit tests of the matching scenarios
+- [ ] 2.5 Verify durations with unit tests of every scenario under "Durations are elapsed time", with explicit time zones
+- [ ] 2.6 Implement creating, editing, archiving, restoring and deleting activities with the name rules; verify with unit tests of every scenario in the `activities` spec
+- [ ] 2.7 Start `docs/architecture.adoc` with the modules, the time model and the pending selection; verify that it renders without warnings and is linked from `README.adoc`
+
+## 3. Day view rules (`:domain`)
+
+- [ ] 3.1 Implement the day calculation: clipping, continuation marks and untracked time (design D6); verify with unit tests of the `day-view` scenarios, including days of 23 and 25 hours and a time zone that skips midnight
+- [ ] 3.2 Implement the totals with overlapping activities; verify with unit tests, including a randomised test that the totals add up to the length of the day when nothing overlaps
+- [ ] 3.3 Format times and durations, marking the repeated hour; verify with unit tests for 31 October 2027 in Europe/Berlin
+
+## 4. Record editing rules (`:domain`)
+
+- [ ] 4.1 Implement checking entered times, including local times that occur twice or do not exist; verify with unit tests of the matching `record-editing` scenarios
+- [ ] 4.2 Implement the plan for adding, changing and deleting a record, for one and for several activities at a time (design D8); verify with unit tests of the scenarios and with a randomised test that records never overlap afterwards while one activity is tracked at a time
+- [ ] 4.3 Implement the plan for the running activity: changed start, given end, split, covered beginning and deletion; verify with unit tests of each case
+- [ ] 4.4 Describe record editing in `docs/architecture.adoc`; verify that it renders without warnings
+
+## 5. Storage (`:data`)
+
+- [ ] 5.1 Create the Room database with the tables, indices and foreign keys from design D3 and exported schemas; verify with Robolectric tests that duplicate names and deleting an activity with records are rejected
+- [ ] 5.2 Implement the repositories, with committing a selection in one transaction; verify with Robolectric tests that a failure in the middle changes nothing
+- [ ] 5.3 Commit an expired selection at app start and before every other write; verify with a test that reopens the database after the undo time and finds the start time of the selection
+- [ ] 5.4 Write an edit plan in one transaction, and refuse it if the records changed since it was shown; verify with Robolectric tests of both cases
+- [ ] 5.5 Describe the database in `docs/architecture.adoc`; verify that it matches the exported schema
+
+## 6. Visual design
+
+- [ ] 6.1 Write the brief for Claude Design in `docs/design-brief.adoc`: the screens and all their states from the specs, light and dark, the Cloudsync tokens, activity colours and icons, and the app icon; verify that every requirement with something to show is covered
+- [ ] 6.2 (owner) Have the design made with Claude Design on Cloudsync, and add the result to this change as `handoff/`; verify that every state in the brief has a design
+- [ ] 6.3 Add the wording and visual values from the design to the specs of this change; verify with `openspec validate add-activity-tracking --strict`
+
+## 7. Screens (`:app`)
+
+- [ ] 7.1 Implement the theme with the Cloudsync tokens, activity colours and icons; verify with unit tests of the contrast of every activity colour in light and dark
+- [ ] 7.2 Implement the track screen with running activities, selection and undo; verify with Compose tests of start, switch, stop, undo, the end of the undo time and the first start without activities
+- [ ] 7.3 Implement creating, editing, archiving, restoring and deleting activities; verify with Compose tests, including every rejected name
+- [ ] 7.4 Implement the day view with day selection, untracked time and totals; verify with Compose tests of a past day, today, an empty day and midnight passing
+- [ ] 7.5 Implement the view for a record, opened from a record, from untracked time and for a new record; verify with Compose tests of saving, every invalid time, confirming and cancelling effects on other records, deleting, and leaving without saving
+- [ ] 7.6 Implement the settings screen and the navigation between the screens; verify with Compose tests that settings take effect and survive a restart
+- [ ] 7.7 Verify with Compose tests that every screen works at 200 % font size and that touch targets are at least 48 dp
+- [ ] 7.8 Describe the screens and their navigation in `docs/architecture.adoc`; verify that it renders without warnings
+
+## 8. Checks on the phone
+
+- [ ] 8.1 (device) Track through a restart, over midnight and in flight mode; verify the resulting day views
+- [ ] 8.2 (device) Select an activity and end the app within the undo time; verify that the activity is running with the right start time
+- [ ] 8.3 (device) Change the time zone while an activity is running; verify that its duration does not jump
+- [ ] 8.4 (device) Enter a forgotten lunch break while "Work" is running; verify the day view and that "Work" keeps running
+
+## Workflow follow-up
+
+- Archive the change once it is merged and checked on the phone (`openspec archive add-activity-tracking`).
