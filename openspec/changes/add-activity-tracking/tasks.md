@@ -57,9 +57,9 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 ## 8. Checks on the phone
 
 - [ ] 8.1 (device) Track through a restart, over midnight and in flight mode; verify the resulting day views
-- [ ] 8.2 (device) Select an activity and end the app within the undo time; verify that the activity is running with the right start time
-- [ ] 8.3 (device) Change the time zone while an activity is running; verify that its duration does not jump
-- [ ] 8.4 (device) Enter a forgotten lunch break while "Work" is running; verify the day view and that "Work" keeps running
+- [x] 8.2 (device) Select an activity and end the app within the undo time; verify that the activity is running with the right start time
+- [x] 8.3 (device) Change the time zone while an activity is running; verify that its duration does not jump
+- [x] 8.4 (device) Enter a forgotten lunch break while "Work" is running; verify the day view and that "Work" keeps running
 
 ## Workflow follow-up
 
