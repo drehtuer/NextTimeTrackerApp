@@ -1,0 +1,75 @@
+= NextTimeTracker
+
+A time tracking app for Android: select what you are doing, and see where the day went.
+
+*Status:* in development. The first change,
+link:openspec/changes/add-activity-tracking/proposal.md[add-activity-tracking], builds the foundation; its
+link:openspec/changes/add-activity-tracking/tasks.md[tasks] show the progress.
+
+== Goals
+
+* *Quick to use:* selecting an activity starts it and stops the one before. A misclick can be undone for a few seconds.
+* *Correct times:* over midnight, clock changes, restarts and changes of the time zone.
+* *Nothing hidden:* time in which nothing was tracked is shown as "Untracked", and every record can be corrected
+afterwards.
+* *Private:* the data stays on the phone. The app has no network permission.
+
+Planned as later changes: import and export, widgets, statistics, goals that respect the holidays in your calendars, and
+a backup to Nextcloud.
+
+== Requirements
+
+* Google Pixel 10a with Android 17 (API 37)
+* No Google Play Services and no other proprietary dependencies
+
+== Building
+
+The https://containers.dev/[dev container] uses the Android image of
+https://github.com/drehtuer/BuildContainers[BuildContainers], the same as CI. Open the repository in it with VS Code
+(*Dev Containers: Reopen in Container*), or use the https://github.com/devcontainers/cli[dev container CLI]:
+
+[,bash]
+----
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . ./gradlew :app:assembleDebug
+----
+
+The APK is then in `app/build/outputs/apk/debug/`. These run in the container too:
+
+|===
+| Command | What it does
+
+| `./gradlew coverageReports`
+| Runs all unit tests and writes their coverage to `domain/build/reports/jacoco/test/` and, for `data` and `app`, to
+`build/reports/coverage/test/debug/`.
+
+| `./gradlew ktlintCheck detekt lint`
+| Checks the code. `./gradlew ktlintFormat` fixes what ktlint can.
+
+| `prek run --all-files`
+| Checks the other files, including the workflows. `prek install` runs it before every commit.
+|===
+
+[#dependencies]
+=== Dependencies
+
+Gradle checks every dependency against the checksums in `gradle/verification-metadata.xml`. After adding or updating
+one, add the new checksums and review them. The empty Gradle cache matters: artifacts that are already cached can be
+missed.
+
+[,bash]
+----
+GRADLE_USER_HOME=$(mktemp -d) ./gradlew --write-verification-metadata sha256 --no-configuration-cache \
+    ktlintCheck detekt lint coverageReports :app:assembleDebug
+----
+
+== Documentation
+
+* xref:docs/architecture.adoc[Architecture]: how the app is built
+* link:openspec/[OpenSpec]: what the app does, and the changes in progress
+* link:SECURITY.md[Security policy]
+* xref:.claude/CLAUDE.adoc[Project rules]
+
+== License
+
+link:LICENSE[GPL-3.0]

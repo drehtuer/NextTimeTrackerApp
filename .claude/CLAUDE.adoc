@@ -1,0 +1,65 @@
+= NextTimeTracker: project rules
+
+NextTimeTracker is a time tracking app for Android. The only target device is the *Google Pixel 10a* with Android 17.
+See xref:../README.adoc[README.adoc] for an overview, link:../openspec/[openspec/] for what the app does, and
+xref:../docs/architecture.adoc[docs/architecture.adoc] for how it is built.
+
+== Code
+
+* Code that can be tested on the JVM is kept apart from code that needs a phone. Rules and decisions live in `:domain`,
+which is plain Kotlin. In `:data` and `:app`, classes that touch Android stay thin and decide nothing themselves;
+logic they need, such as `Navigation`, is a pure function without Android types.
+* `:domain` gets the time and the time zone only from `Clock` or as a parameter, never from the system.
+* Screens change data only through `Tracking`, `Activities` and `RecordEditing`, never through `TrackerStore`.
+* Dependencies have to be free software: no Google Play Services, no Firebase.
+* The app has no network permission, and its data is excluded from Android's cloud backup.
+
+== Testing
+
+* Every function has unit tests. A change that adds or modifies a function includes them. Aim for high line *and* branch
+coverage, and never exclude code of our own to reach a number.
+* UI tests use Compose with Robolectric, so that they run on the JVM. Only what cannot run there is checked on the phone;
+such tasks are marked "(device)".
+* State machines are tested exhaustively: every combination of state, event and condition has a test, including the ones
+that change nothing, and every state can be reached and left.
+* Tests use a fake clock and name their time zones.
+* Fakes of the interfaces in `:domain` are shared through its test fixtures. Prefer fakes over mocks.
+
+== Checks
+
+* Use linters and static checkers wherever there is one. Findings are fixed, not collected in a baseline; an exception is
+suppressed where it occurs, with its reason.
+* Build and test in the dev container, never with a toolchain on the host. CI runs the same image. Before pushing:
++
+[,bash]
+----
+devcontainer exec --workspace-folder . ./gradlew ktlintCheck detekt lint coverageReports :app:assembleDebug
+devcontainer exec --workspace-folder . prek run --all-files
+----
+* Gradle checks every dependency against `gradle/verification-metadata.xml`. How to update it is in
+xref:../README.adoc#dependencies[README.adoc].
+
+== Specs and changes (OpenSpec)
+
+* The project is specified with https://github.com/Fission-AI/OpenSpec[OpenSpec]. Once a change is archived, the specs in
+`openspec/specs/` are the single source of truth for behaviour, wording and visual values.
+* Every change of behaviour goes through a change in `openspec/changes/`. Its `tasks.md` tracks the progress; there is no
+other list of open work.
+* Validate before committing: `openspec validate --all --strict`. CI runs the same check.
+
+== Documentation
+
+* OpenSpec artifacts are Markdown. Everything else is https://asciidoc.org/[AsciiDoc].
+* `docs/architecture.adoc` explains how the app is built and does not repeat the specs. A change that affects it updates
+it in the same pull request.
+* Diagrams are https://mermaid.js.org/[Mermaid]. No image files or ASCII art.
+* Every AsciiDoc file has to render without a warning. CI only checks the files in the repository root, so check all of
+them locally:
++
+[,bash]
+----
+for f in README.adoc docs/architecture.adoc .claude/CLAUDE.adoc; do
+    docker run --rm -v "$PWD:/documents" -w /documents ghcr.io/drehtuer/docs:latest \
+        asciidoctor --failure-level WARN --safe-mode safe --out-file /dev/null "$f" || break
+done
+----
