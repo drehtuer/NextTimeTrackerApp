@@ -20,6 +20,13 @@ sealed interface PlanResult {
     data object Missing : PlanResult
 }
 
+sealed interface SaveRecordResult {
+    data object Saved : SaveRecordResult
+
+    /** Nothing was written: [result] is no longer the plan that the user has seen, or no plan at all. */
+    data class NotSaved(val result: PlanResult) : SaveRecordResult
+}
+
 /** What the view for a record is opened with. */
 sealed interface RecordTarget {
     data object New : RecordTarget
@@ -47,6 +54,19 @@ class RecordEditing(private val store: TrackerStore, private val clock: Clock) {
 
     /** Says what saving [edit] would do. Writes nothing. */
     suspend fun plan(edit: RecordEdit): PlanResult = store.transaction { planFor(edit, clock.moment()) }
+
+    /** Saves [edit] if this still does exactly what [shown] says. */
+    suspend fun save(edit: RecordEdit, shown: EditPlan): SaveRecordResult = store.transaction {
+        val now = clock.moment()
+        settle(now)
+        val result = planFor(edit, now)
+        if (result == PlanResult.Planned(shown)) {
+            write(shown.changes)
+            SaveRecordResult.Saved
+        } else {
+            SaveRecordResult.NotSaved(result)
+        }
+    }
 
     /** Affects no other record. Does nothing if the record is gone already. */
     suspend fun delete(recordId: Long) = store.transaction {
