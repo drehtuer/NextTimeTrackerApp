@@ -2,7 +2,7 @@
   // The shared Android build container (https://github.com/drehtuer/BuildContainers), pinned by digest. CI builds in the
   // same image, so a CI failure can be reproduced here.
   "name": "NextTimeTracker (Android)",
-  "image": "ghcr.io/drehtuer/android:latest@sha256:9a5a940a7b60679391d4c833283f01852fece4e5e5c34e77c7cad39ff8202946",
+  "image": "ghcr.io/drehtuer/android:latest@sha256:1a1713412d8d8b42ab0ddc3e9b983a3832c2c7c2e1711e49c256e6be091d7150",
   "remoteUser": "builder",
   // ~/.gradle is this repository's own volume: Gradle's lock handoff does not cross containers, so a Gradle cache
   // shared with another devcontainer blocks parallel builds. ~/.android is shared with the other repositories.
