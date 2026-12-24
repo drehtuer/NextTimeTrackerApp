@@ -6,6 +6,11 @@ naming:
   FunctionNaming:
     ignoreAnnotated: ["Composable"]
 
+complexity:
+  TooManyFunctions:
+    # How many there are is up to the interface.
+    ignoreOverridden: true
+
 style:
   MagicNumber:
     # The name of the enum entry says what the number is.
