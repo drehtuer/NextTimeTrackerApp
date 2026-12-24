@@ -1,0 +1,52 @@
+# Builds the app, runs the static analysis and the unit tests. The other workflows are managed by ansible-github.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  # Of any base branch, so that every pull request of a stack is checked.
+  pull_request:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    # The shared build container, the same image as .devcontainer/devcontainer.json.
+    container:
+      image: ghcr.io/drehtuer/android:latest@sha256:5be6a9aeba4483b79456083e64455f6bb4dada7f39b7cf7c92896f9fbe319ec8
+    env:
+      # Java takes its home directory from the user database (/home/builder), not from $HOME (/github/home), so
+      # Gradle's home is named here, where setup-gradle caches it too.
+      GRADLE_USER_HOME: /home/builder/.gradle
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # Robolectric downloads its Android runtime outside Gradle, and Maven Central rate-limits that download. It lands
+      # under Java's home directory, /home/builder, not under $HOME.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/builder/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Check, test with coverage and build
+        run: ./gradlew ktlintCheck detekt lint coverageReports :app:assembleDebug
+
+      - name: Keep the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: "*/build/reports/"
+          retention-days: 14
