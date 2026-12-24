@@ -2,7 +2,10 @@
 
 How NextTimeTracker is built. What it does is specified in `openspec/specs/`; this document does not repeat it.
 
-NOTE: Planned in change `add-activity-tracking`, not verified against the code yet.
+NOTE: Planned in change `add-activity-tracking`. Verified against the code, except for these open items: `ScreenServices`,
+`RecordEditor`, `AppScreens` and the date of `RecordForm`, which were added during the implementation; who uses
+`TrackerStore` and `Clock`, and what they guarantee; a record or activity that is gone; the stored colour and icon keys;
+copying the data to a new phone.
 
 == Building blocks
 
@@ -45,8 +48,8 @@ It is a plain JVM module, so the build rejects Android types.
 a pure function and reads nothing itself.
 `:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
 the build enforces.
-`:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on `:domain`, and on `:data` only to create the
-store.
+`:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on
+`:domain`, and on `:data` only to create the store.
 * `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and the
 use cases `Tracking`, `Activities` and `RecordEditing`. It keeps `TrackerStore` to itself, so a screen cannot change data in
 another way. What the user decided is carried out in a scope that lives as long as the app, so leaving a screen does not
@@ -55,10 +58,10 @@ interrupt it.
 
 == Time
 
-* Starts and ends are whole minutes since the epoch, in UTC. Seconds are cut off when a selection or an entry becomes a
-record, and nowhere else.
-* Local dates and times exist only at the edges: `DayCalculator` divides time into days, and `RecordEditing` converts what
-the user enters. Both are given the time zone.
+* Starts and ends are whole minutes since the epoch, in UTC. Only `Minute.of` cuts off seconds.
+* Local dates and times exist only at the edges: `DayCalculator` divides time into days, `RecordEditing` converts what the
+user enters, and `EnteredTime` and `timeText` turn minutes back into local times to show them. All are given the time
+zone.
 * Each record keeps the time zone it was started in. Nothing reads it yet; it is stored because it cannot be recovered
 later.
 * Code in `:domain` gets the time and the time zone only from `Clock` or as a parameter, never from the system. Nothing but
@@ -140,8 +143,8 @@ deleting an activity, and opening, saving or deleting a record. They commit in t
 own work. All other writes, such as renaming an activity or changing the undo time, leave the pending selection alone.
 * Undo on or off is the setting at the time of the new selection. A pending selection keeps the undo time it started with.
 
-The transitions are one pure function in `Tracking`. A test runs every combination of state, event and condition, and
-checks that every state can be reached and left.
+The transitions are one pure function, `transition`, which `Tracking` runs inside a transaction. A test runs every
+combination of state, event and condition, and checks that every state can be reached and left.
 
 The pending selection is stored, so it survives the end of the process. `UndoTimer` commits it when the undo time is over
 and when the app starts. Nothing depends on this being punctual: a commit uses the time of the selection, and `Tracking`
@@ -220,7 +223,7 @@ stateDiagram-v2
     Editing --> ConfirmDelete: delete an existing record
     ConfirmEffects --> [*]: confirm, saved
     ConfirmEffects --> ConfirmEffects: confirm, plan has changed / show the new one
-    ConfirmEffects --> Editing: cancel, or times no longer valid
+    ConfirmEffects --> Editing: cancel, or input no longer valid
     ConfirmDiscard --> [*]: discard
     ConfirmDiscard --> Editing: cancel
     ConfirmDelete --> [*]: confirm, deleted
@@ -229,6 +232,7 @@ stateDiagram-v2
 
 `RecordEditor` holds what was entered and decides which of these events follows. What was entered survives the end of the
 process, but not the plan of effects: the open question is planned anew and asked again, and nothing is saved without it.
+If no other record is affected any more, the form returns to `Editing`.
 
 `ActivityForm`:
 
