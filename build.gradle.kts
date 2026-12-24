@@ -12,6 +12,27 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.sonarqube)
+}
+
+sonar {
+    properties {
+        property("sonar.projectKey", "drehtuer_NextTimeTrackerApp")
+        property("sonar.organization", "drehtuer")
+        property("sonar.host.url", "https://sonarcloud.io")
+        property("sonar.androidVariant", "debug")
+        // Generated code, such as Hilt's and Room's, is not ours to fix and would distort the coverage.
+        property("sonar.exclusions", "**/build/**")
+        // The reports are written by the task `coverageReports`, which has to run before `sonar`.
+        property(
+            "sonar.coverage.jacoco.xmlReportPaths",
+            listOf(
+                "domain/build/reports/jacoco/test/jacocoTestReport.xml",
+                "data/build/reports/coverage/test/debug/report.xml",
+                "app/build/reports/coverage/test/debug/report.xml",
+            ).joinToString(",") { rootDir.resolve(it).path },
+        )
+    }
 }
 
 // Runs all unit tests and writes the line and branch coverage of every module as JaCoCo XML and HTML.
