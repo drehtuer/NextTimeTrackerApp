@@ -44,6 +44,9 @@ jobs:
         with:
           path: /home/builder/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          # Most changes of a version do not concern Robolectric, so its runtime is taken from the last cache. Without
+          # this, one refused download fails every build, because a failed build does not save a cache.
+          restore-keys: robolectric-
 
       - name: Check, test with coverage and build
         run: ./gradlew ktlintCheck detekt lint coverageReports :app:assembleDebug
