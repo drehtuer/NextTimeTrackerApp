@@ -66,6 +66,7 @@ GRADLE_USER_HOME=$(mktemp -d) ./gradlew --write-verification-metadata sha256 --n
 == Documentation
 
 * xref:docs/architecture.adoc[Architecture]: how the app is built
+* xref:docs/design-brief.adoc[Design brief]: the screens and states that need a design
 * link:openspec/[OpenSpec]: what the app does, and the changes in progress
 * link:SECURITY.md[Security policy]
 * xref:.claude/CLAUDE.adoc[Project rules]

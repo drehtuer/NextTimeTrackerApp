@@ -58,7 +58,7 @@ them locally:
 +
 [,bash]
 ----
-for f in README.adoc docs/architecture.adoc .claude/CLAUDE.adoc; do
+for f in README.adoc docs/*.adoc .claude/CLAUDE.adoc; do
     docker run --rm -v "$PWD:/documents" -w /documents ghcr.io/drehtuer/docs:latest \
         asciidoctor --failure-level WARN --safe-mode safe --out-file /dev/null "$f" || break
 done
