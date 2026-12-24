@@ -1,5 +1,7 @@
 package de.drehtuer.nexttimetracker.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
@@ -12,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.Instant
@@ -42,8 +45,11 @@ fun DateDialog(
             TextAction(confirm, onClick = { state.selectedDateMillis?.let { onChoose(utcDateOf(it)) } })
         },
         dismissButton = {
-            onToday?.let { TextAction("Today", it) }
-            TextAction("Cancel", onCancel)
+            // The dialog expects a single button here and would draw two on top of each other.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                onToday?.let { TextAction("Today", it) }
+                TextAction("Cancel", onCancel)
+            }
         },
     ) {
         DatePicker(
