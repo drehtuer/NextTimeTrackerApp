@@ -26,6 +26,7 @@ import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,16 @@ class RoomTrackerStoreTest {
     }
 
     @Test
+    fun `a running record is not a finished one`() = runBlocking {
+        store.transaction {
+            val id = insertActivity(work)
+            insertRecord(TimeRecord(NOT_STORED, id, nine, null, BERLIN))
+            assertTrue(hasRecords(id))
+            assertFalse(hasFinishedRecords(id))
+        }
+    }
+
+    @Test
     fun `everything comes back as it was written`() = runBlocking {
         val at = Instant.parse("2027-03-01T10:00:00.123Z")
         val settings = Settings(severalActivities = true, undoTime = UndoTime.TEN_SECONDS)
@@ -79,6 +90,7 @@ class RoomTrackerStoreTest {
 
             assertEquals(ended, record(ended.id))
             assertTrue(hasRecords(activity.id))
+            assertTrue(hasFinishedRecords(activity.id))
             assertEquals(listOf(running), runningRecords())
             assertEquals(settings, settings())
             assertEquals(pending, pendingSelection())

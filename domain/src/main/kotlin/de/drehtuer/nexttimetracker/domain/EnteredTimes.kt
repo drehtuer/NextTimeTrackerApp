@@ -2,6 +2,7 @@ package de.drehtuer.nexttimetracker.domain
 
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** Which one is meant if a local time occurs twice, because the clocks go back. */
 enum class Occurrence { FIRST, SECOND }
@@ -10,6 +11,25 @@ enum class Occurrence { FIRST, SECOND }
 data class EnteredTime(val dateTime: LocalDateTime, val occurrence: Occurrence? = null) {
     /** Whether the user has to choose an [occurrence]. */
     fun occursTwice(zone: ZoneId): Boolean = zone.rules.getValidOffsets(dateTime).size > 1
+
+    /** The offset that says which minute is meant, or null if nothing says it. */
+    fun offsetIn(zone: ZoneId): ZoneOffset? {
+        val offsets = zone.rules.getValidOffsets(dateTime)
+        return when (occurrence) {
+            Occurrence.FIRST -> offsets.firstOrNull()
+            Occurrence.SECOND -> offsets.lastOrNull()
+            null -> offsets.singleOrNull()
+        }
+    }
+
+    /**
+     * [minutes] later, or earlier if negative. It counts the minutes that really pass when the clocks change, unless it
+     * is not known yet which minute is meant.
+     */
+    fun moved(minutes: Long, zone: ZoneId): EnteredTime {
+        val offset = offsetIn(zone) ?: return EnteredTime(dateTime.plusMinutes(minutes))
+        return of(Minute(Minute.of(dateTime.toInstant(offset)).value + minutes), zone)
+    }
 
     companion object {
         /** What the user would have to enter for [minute]. */
@@ -28,6 +48,7 @@ data class EnteredTime(val dateTime: LocalDateTime, val occurrence: Occurrence? 
 
 /** Why what the user entered for a record cannot be saved. */
 enum class EditProblem {
+    START_MISSING,
     START_DOES_NOT_EXIST,
     START_OCCURS_TWICE,
     START_IN_FUTURE,
@@ -53,16 +74,17 @@ sealed interface CheckedTimes {
  * Checks what the user entered, in the time zone of [now]. Without an [end] the record keeps running, which is only
  * possible if it [isRunning] already.
  */
-fun checkTimes(start: EnteredTime, end: EnteredTime?, isRunning: Boolean, now: Moment): CheckedTimes {
-    val from = resolve(start, now)
+fun checkTimes(start: EnteredTime?, end: EnteredTime?, isRunning: Boolean, now: Moment): CheckedTimes {
+    val from = start?.let { resolve(it, now) }
     val to = end?.let { resolve(it, now) }
     val problems = setOfNotNull(
-        from.problem?.of(Side.START),
+        EditProblem.START_MISSING.takeIf { start == null },
+        from?.problem?.of(Side.START),
         to?.problem?.of(Side.END),
         EditProblem.END_MISSING.takeIf { end == null && !isRunning },
-        EditProblem.END_NOT_AFTER_START.takeIf { isNotAfter(to?.minute, from.minute) },
+        EditProblem.END_NOT_AFTER_START.takeIf { isNotAfter(to?.minute, from?.minute) },
     )
-    return if (problems.isEmpty() && from.minute != null) {
+    return if (problems.isEmpty() && from?.minute != null) {
         CheckedTimes.Valid(from.minute, to?.minute)
     } else {
         CheckedTimes.Invalid(problems)
@@ -87,14 +109,8 @@ private fun isNotAfter(end: Minute?, start: Minute?) = end != null && start != n
 
 private fun resolve(entered: EnteredTime, now: Moment): Resolved {
     val offsets = now.zone.rules.getValidOffsets(entered.dateTime)
-    val offset = when (entered.occurrence) {
-        Occurrence.FIRST -> offsets.firstOrNull()
-        Occurrence.SECOND -> offsets.lastOrNull()
-        null -> offsets.singleOrNull()
-    }
-    if (offset == null) {
-        return Resolved(null, if (offsets.isEmpty()) SideProblem.DOES_NOT_EXIST else SideProblem.OCCURS_TWICE)
-    }
+    val offset = entered.offsetIn(now.zone)
+        ?: return Resolved(null, if (offsets.isEmpty()) SideProblem.DOES_NOT_EXIST else SideProblem.OCCURS_TWICE)
     val minute = Minute.of(entered.dateTime.toInstant(offset))
     return Resolved(minute, SideProblem.IN_FUTURE.takeIf { minute > now.minute })
 }

@@ -54,6 +54,9 @@ private class FakeTransaction(var state: FakeTrackerStore.State) : TrackerTransa
 
     override suspend fun hasRecords(activityId: Long) = state.records.any { it.activityId == activityId }
 
+    override suspend fun hasFinishedRecords(activityId: Long) =
+        state.records.any { it.activityId == activityId && !it.running }
+
     override suspend fun settings() = state.settings
 
     override suspend fun pendingSelection() = state.pending

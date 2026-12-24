@@ -5,13 +5,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
+import de.drehtuer.nexttimetracker.theme.NextTimeTrackerTheme
+import de.drehtuer.nexttimetracker.ui.ScreenServices
+import javax.inject.Inject
 
-/** Shows nothing yet. The screens follow in task group 7 of the change `add-activity-tracking`. */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var services: ScreenServices
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {}
+        setContent { NextTimeTrackerTheme { AppScreens(services) } }
     }
 }

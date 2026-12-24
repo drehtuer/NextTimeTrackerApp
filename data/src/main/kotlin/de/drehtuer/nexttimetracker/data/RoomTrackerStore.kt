@@ -64,6 +64,8 @@ private class RoomTransaction(database: TrackerDatabase) : TrackerTransaction {
 
     override suspend fun hasRecords(activityId: Long) = records.existsFor(activityId)
 
+    override suspend fun hasFinishedRecords(activityId: Long) = records.finishedExistsFor(activityId)
+
     override suspend fun settings() = state.settings()?.toDomain() ?: Settings()
 
     override suspend fun pendingSelection() = state.pendingSelection()?.toDomain()

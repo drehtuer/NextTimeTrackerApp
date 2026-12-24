@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 30
     # The shared build container, the same image as .devcontainer/devcontainer.json.
     container:
-      image: ghcr.io/drehtuer/android:latest@sha256:1a1713412d8d8b42ab0ddc3e9b983a3832c2c7c2e1711e49c256e6be091d7150
+      image: ghcr.io/drehtuer/android:latest@sha256:dfbd37335492e03e8c9246703c12165fa0836c2056cae6d45e169e2b0b27b60e
     env:
       # Java takes its home directory from the user database (/home/builder), not from $HOME (/github/home), so
       # Gradle's home is named here, where setup-gradle caches it too.
@@ -44,6 +44,9 @@ jobs:
         with:
           path: /home/builder/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          # Most changes of a version do not concern Robolectric, so its runtime is taken from the last cache. Without
+          # this, one refused download fails every build, because a failed build does not save a cache.
+          restore-keys: robolectric-
 
       - name: Check, test with coverage and build
         run: ./gradlew ktlintCheck detekt lint coverageReports :app:assembleDebug

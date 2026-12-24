@@ -16,6 +16,7 @@ fun ScreenStack.toText(): String = joinToString("\n") { screen ->
             screen.target.words(),
             screen.times?.start?.value,
             screen.times?.end?.value,
+            screen.date,
         )
         Screen.ActivityList -> "activities"
         is Screen.ActivityForm -> words("activity", screen.state, screen.activityId)
@@ -48,16 +49,14 @@ private fun screenOf(line: String): Screen {
     }
 }
 
-private fun recordFormOf(state: RecordFormState, words: List<String>): Screen.RecordForm {
-    val numbers = words.drop(1).map(String::toLong)
-    return when (words[0]) {
-        "new" -> {
-            val times = if (numbers.isEmpty()) null else MinuteRange(Minute(numbers[0]), Minute(numbers[1]))
-            Screen.RecordForm(RecordTarget.New, times, state)
-        }
+private fun recordFormOf(state: RecordFormState, words: List<String>): Screen.RecordForm = when (words[0]) {
+    "new" -> newRecordFormOf(state, words.drop(1))
+    "stored" -> Screen.RecordForm(RecordTarget.Stored(words[1].toLong()), state = state)
+    "running" -> Screen.RecordForm(RecordTarget.RunningOf(words[1].toLong()), state = state)
+    else -> throw IllegalArgumentException("unknown record: $words")
+}
 
-        "stored" -> Screen.RecordForm(RecordTarget.Stored(numbers[0]), null, state)
-        "running" -> Screen.RecordForm(RecordTarget.RunningOf(numbers[0]), null, state)
-        else -> throw IllegalArgumentException("unknown record: $words")
-    }
+private fun newRecordFormOf(state: RecordFormState, words: List<String>): Screen.RecordForm {
+    val times = if (words.size < 2) null else MinuteRange(Minute(words[0].toLong()), Minute(words[1].toLong()))
+    return Screen.RecordForm(RecordTarget.New, times, state, words.singleOrNull()?.let(LocalDate::parse))
 }

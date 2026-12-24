@@ -14,6 +14,7 @@ val EVENTS: List<NavigationEvent> = listOf(
     NavigationEvent.ChooseDate(DATE),
     NavigationEvent.OpenRecord(RecordTarget.New),
     NavigationEvent.OpenRecord(RecordTarget.New, TIMES),
+    NavigationEvent.OpenRecord(RecordTarget.New, date = DATE),
     NavigationEvent.OpenRecord(RecordTarget.Stored(5)),
     NavigationEvent.OpenRecord(RecordTarget.RunningOf(7)),
     NavigationEvent.OpenTrack,
