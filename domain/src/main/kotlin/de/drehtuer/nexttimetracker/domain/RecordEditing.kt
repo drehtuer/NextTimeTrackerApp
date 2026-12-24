@@ -20,8 +20,31 @@ sealed interface PlanResult {
     data object Missing : PlanResult
 }
 
+/** What the view for a record is opened with. */
+sealed interface RecordTarget {
+    data object New : RecordTarget
+
+    data class Stored(val recordId: Long) : RecordTarget
+
+    /** For the entry of a pending start, which has no record yet when it is shown. */
+    data class RunningOf(val activityId: Long) : RecordTarget
+}
+
 /** Checks, saves and deletes records that the user enters. */
 class RecordEditing(private val store: TrackerStore, private val clock: Clock) {
+    /**
+     * To be called when the view for a record opens, also for a new one: it makes a pending selection count, so that
+     * every record that is shown can be edited. Returns the record, or null if it is a new one or gone.
+     */
+    suspend fun open(target: RecordTarget): TimeRecord? = store.transaction {
+        settle(clock.moment())
+        when (target) {
+            RecordTarget.New -> null
+            is RecordTarget.Stored -> record(target.recordId)
+            is RecordTarget.RunningOf -> runningRecords().find { it.activityId == target.activityId }
+        }
+    }
+
     /** Says what saving [edit] would do. Writes nothing. */
     suspend fun plan(edit: RecordEdit): PlanResult = store.transaction { planFor(edit, clock.moment()) }
 
