@@ -20,7 +20,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 3. Day view rules (`:domain`)
 
-- [ ] 3.1 Implement the day calculation: clipping, continuation marks and untracked time (design D6); verify with unit tests of the `day-view` scenarios, including days of 23 and 25 hours and a time zone that skips midnight
+- [x] 3.1 Implement the day calculation: clipping, continuation marks and untracked time (design D6); verify with unit tests of the `day-view` scenarios, including days of 23 and 25 hours and a time zone that skips midnight
 - [ ] 3.2 Implement the totals with overlapping activities; verify with unit tests, including a randomised test that the totals add up to the length of the day when nothing overlaps
 - [ ] 3.3 Format times and durations, marking the repeated hour; verify with unit tests for 31 October 2027 in Europe/Berlin
 
