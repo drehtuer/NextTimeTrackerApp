@@ -213,4 +213,35 @@ class ActivitiesTest {
         assertEquals(listOf("Sport 09:00-"), tracker.stored)
         assertNull(tracker.store.pending)
     }
+
+    @Test
+    fun `an activity is used once it runs, and recorded once it was stopped`() = runTest {
+        val work = create("Work")
+        assertEquals(ActivityUse.NONE, activities.useOf(work))
+
+        tracker.select("Work", "09:00:00")
+        assertEquals(ActivityUse.RUNNING, activities.useOf(work), "the start is pending")
+        assertNotNull(tracker.store.pending)
+        tracker.waitForUndo()
+        assertEquals(ActivityUse.RUNNING, activities.useOf(work))
+
+        tracker.select("Work", "10:00:00")
+        assertEquals(ActivityUse.RECORDED, activities.useOf(work), "the stop is pending")
+        tracker.waitForUndo()
+        assertEquals(ActivityUse.RECORDED, activities.useOf(work))
+
+        tracker.select("Work", "11:00:00")
+        assertEquals(ActivityUse.RECORDED, activities.useOf(work), "running again")
+    }
+
+    @Test
+    fun `an activity stopped within its first minute is not used`() = runTest {
+        val work = create("Work")
+        val lunch = create("Lunch")
+        tracker.select("Work", "09:00:00")
+        tracker.waitForUndo()
+        tracker.select("Lunch", "09:00:30")
+        assertEquals(ActivityUse.NONE, activities.useOf(work))
+        assertEquals(ActivityUse.RUNNING, activities.useOf(lunch))
+    }
 }

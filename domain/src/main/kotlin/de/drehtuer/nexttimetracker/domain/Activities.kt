@@ -21,6 +21,17 @@ enum class DeleteActivityResult {
     IN_USE,
 }
 
+/** What an activity is used for, which decides whether it can be deleted. */
+enum class ActivityUse {
+    /** It can be deleted. */
+    NONE,
+
+    /** It is running, and this is its first record. */
+    RUNNING,
+
+    RECORDED,
+}
+
 /** Creates, changes, archives and deletes activities. */
 class Activities(private val store: TrackerStore, private val clock: Clock) {
     suspend fun create(input: ActivityInput): SaveActivityResult = store.transaction {
@@ -70,6 +81,19 @@ class Activities(private val store: TrackerStore, private val clock: Clock) {
         } else {
             deleteActivity(id)
             DeleteActivityResult.DELETED
+        }
+    }
+
+    /** With the pending selection, as the user sees it. Writes nothing. */
+    suspend fun useOf(id: Long): ActivityUse = store.transaction {
+        val running = runningRecords()
+        val changes =
+            pendingSelection()?.let { changesOf(it, running, settings().severalActivities) } ?: RecordChanges()
+        val stopped = (changes.update + changes.delete).map { it.id }
+        when {
+            hasFinishedRecords(id) || changes.update.any { it.activityId == id } -> ActivityUse.RECORDED
+            (running.filter { it.id !in stopped } + changes.insert).any { it.activityId == id } -> ActivityUse.RUNNING
+            else -> ActivityUse.NONE
         }
     }
 
