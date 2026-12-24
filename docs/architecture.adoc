@@ -1,0 +1,282 @@
+= Architecture
+
+How NextTimeTracker is built. What it does is specified in `openspec/specs/`; this document does not repeat it.
+
+NOTE: Planned in change `add-activity-tracking`, not verified against the code yet.
+
+== Building blocks
+
+[source,mermaid]
+----
+flowchart LR
+    subgraph app[":app (Android)"]
+        UI["Compose screens"]
+        NAV["Navigation"]
+        TIMER["UndoTimer"]
+        CLOCK["AndroidClock"]
+    end
+    subgraph domain[":domain (pure Kotlin)"]
+        TRACK["Tracking"]
+        ACT["Activities"]
+        EDIT["RecordEditing"]
+        DAY["DayCalculator"]
+        PORTS["TrackerStore, Clock<br/>(interfaces)"]
+    end
+    subgraph data[":data (Android)"]
+        STORE["RoomTrackerStore"]
+    end
+    UI --> NAV
+    UI --> TRACK & ACT & EDIT & DAY
+    TIMER --> TRACK
+    TRACK & ACT & EDIT --> PORTS
+    STORE -. implements .-> PORTS
+    CLOCK -. implements .-> PORTS
+----
+
+`:domain`:: All models and rules. It depends only on the Kotlin and Java standard libraries and `kotlinx-coroutines-core`.
+It is a plain JVM module, so the build rejects Android types.
+* `Tracking` selects, undoes and commits, and changes the tracking settings.
+* `Activities` creates, changes, archives and deletes activities.
+* `RecordEditing` checks and saves records entered by hand.
+* `DayCalculator` turns a snapshot, a date, a time zone and the current minute into the entries and totals of a day. It is
+a pure function and reads nothing itself.
+`:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
+the build enforces.
+`:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on `:domain`, and on `:data` only to create the
+store. Screens change data only through `Tracking`, `Activities` and `RecordEditing`, never through `TrackerStore`; nothing
+but review enforces this.
+
+== Time
+
+* Starts and ends are whole minutes since the epoch, in UTC. Seconds are cut off when a selection or an entry becomes a
+record, and nowhere else.
+* Local dates and times exist only at the edges: `DayCalculator` divides time into days, and `RecordEditing` converts what
+the user enters. Both are given the time zone.
+* Each record keeps the time zone it was started in. Nothing reads it yet; it is stored because it cannot be recovered
+later.
+* Code in `:domain` gets the time and the time zone only from `Clock` or as a parameter, never from the system. Nothing but
+review enforces this.
+
+== Stored data
+
+`TrackerStore` holds activities, records, the settings and at most one pending selection. The tables are defined by the
+exported schemas in `data/schemas/`. What the schema does not show:
+
+* A running activity is a record without an end. No process, service or alarm belongs to it.
+* An activity has at most one running record, and records of the same activity do not overlap. `:domain` enforces both, as
+well as "one activity at a time", inside the transaction that writes. Setting the phone's clock back can still cause
+overlaps, so readers must cope with them.
+* The database enforces unique activity names, and that an activity with records cannot be deleted.
+* When a running record is split, the running part keeps the ID.
+* Untracked time is never stored. `DayCalculator` derives it from the gaps.
+
+The data stays on the phone: the app has no network permission and is excluded from Android's cloud backup.
+
+== Selecting and undoing
+
+A selection is not written to the records at once. It is stored as the pending selection, with its own time and the time at
+which undo ends, and changes the records only when it is committed. Undo deletes it.
+
+[source,mermaid]
+----
+stateDiagram-v2
+    [*] --> Settled
+    Settled --> StartPending: 1 select
+    Settled --> StopPending: 2 select
+    Settled --> Settled: 3 select, undo off
+    StartPending --> StartPending: 4 select
+    StartPending --> StopPending: 5 select
+    StartPending --> Settled: 6 select, 7 undo, 8 expire or settle
+    StopPending --> StopPending: 9 select
+    StopPending --> StartPending: 10 select
+    StopPending --> Settled: 11 select, 12 undo, 13 expire or settle
+----
+
+`Settled`:: No selection is pending. The records are complete. This is the state on first start.
+`StartPending`:: The start of an activity is pending.
+`StopPending`:: The stop of an activity is pending.
+
+There is no final state. The state is stored, so ending the app does not change it.
+
+"Running" in this table means running according to the records, without the pending selection. "Single" and "several" are
+the setting for how many activities can be tracked at a time.
+
+[cols="1,3,5,5,3"]
+|===
+| No. | From | Event and condition | Effect | To
+
+| 1 | `Settled` | select an activity that is not running, undo on | store as pending | `StartPending`
+| 2 | `Settled` | select a running activity, undo on | store as pending | `StopPending`
+| 3 | `Settled` | select any activity, undo off | commit the selection at once | `Settled`
+| 4 | `StartPending` | select another activity that is not running, undo on | single: replace the pending one; several: commit it, store the new one | `StartPending`
+| 5 | `StartPending` | select a running activity, several, undo on | commit the pending one, store the new one | `StopPending`
+.2+| 6 .2+| `StartPending` | select a running activity, single | delete the pending one | `Settled`
+| select another activity, undo off, unless the row above applies | single: replace the pending one; several: commit it; then commit the new one | `Settled`
+| 7 | `StartPending` | undo | delete the pending one | `Settled`
+| 8 | `StartPending` | expire, settle | commit the pending one | `Settled`
+| 9 | `StopPending` | select another running activity, several, undo on | commit the pending one, store the new one | `StopPending`
+| 10 | `StopPending` | select an activity that is not running, undo on | single: replace the pending one; several: commit it, store the new one | `StartPending`
+.2+| 11 .2+| `StopPending` | select the same activity | delete the pending one | `Settled`
+| select another activity, undo off | single: replace the pending one; several: commit it; then commit the new one | `Settled`
+| 12 | `StopPending` | undo | delete the pending one | `Settled`
+| 13 | `StopPending` | expire, settle | commit the pending one | `Settled`
+|===
+
+Events that are not drawn change nothing: selecting the activity whose start is pending, and undo, expire or settle in
+`Settled`.
+
+* *select* and *undo* come from the user. If the pending selection has expired, it is committed first (8 or 13), and the
+event is then handled in `Settled`.
+* *expire* means that the undo time is over. That is also the case if the clock shows a time before the selection.
+* *settle* is sent by actions that need complete records: changing whether several activities can be tracked, archiving or
+deleting an activity, and opening, saving or deleting a record. They commit in the same transaction in which they do their
+own work. All other writes, such as renaming an activity or changing the undo time, leave the pending selection alone.
+* Undo on or off is the setting at the time of the new selection. A pending selection keeps the undo time it started with.
+
+The transitions are one pure function in `Tracking`. A test runs every combination of state, event and condition, and
+checks that every state can be reached and left.
+
+The pending selection is stored, so it survives the end of the process. `UndoTimer` commits it when the undo time is over
+and when the app starts. Nothing depends on this being punctual: a commit uses the time of the selection, and `Tracking`
+commits an expired selection itself before it handles the next one.
+
+*Rule for every reader:* show the records with the pending selection applied, never the stored records alone. The function
+that applies it is the one that commits it, so what is shown and what is stored later cannot differ.
+
+== Screens and navigation
+
+[source,mermaid]
+----
+stateDiagram-v2
+    [*] --> Day
+    Day --> Day: 1 choose another date
+    Day --> RecordForm: 2 open or add record
+    Day --> Track: 3 open tracking
+    Day --> ActivityList: 4 open activities
+    Day --> Settings: 5 open settings
+    Day --> ActivityForm: 6 create the first activity
+    Day --> [*]: 7 back
+    RecordForm --> Day: 8 close
+    Track --> ActivityForm: 9 create activity
+    Track --> Day: 10 back
+    ActivityList --> ActivityForm: 11 open or create activity
+    ActivityList --> Day: 12 back
+    ActivityForm --> Day: 13 close, opened from there
+    ActivityForm --> Track: 14 close, opened from there
+    ActivityForm --> ActivityList: 15 close, opened from there
+    Settings --> Day: 16 back
+----
+
+|===
+| Screen | Purpose | What it is opened with
+
+| `Day` | Home: entries and totals of one day, the way to correct them | "today" or a date
+| `Track` | Select activities, undo | nothing
+| `RecordForm` | Add, change or delete one record | a record, or the start and end of a new one if they are known
+| `ActivityList` | All activities, including archived ones | nothing
+| `ActivityForm` | Create, change, archive, restore or delete one activity | an activity, or nothing for a new one
+| `Settings` | Several activities at a time, undo time | nothing
+|===
+
+`Navigation` in `:app` knows where the user is. It holds a stack of screens with `Day` at the bottom; the top is the
+current screen, and closing a screen or going back removes it. That is how `ActivityForm` returns to where it was opened.
+
+* The stack changes only through one pure function of stack and event, without Compose types. A test runs every event on
+every possible stack, and checks that every screen can be reached and left.
+* An event that is not drawn for the current screen is ignored. A quick double tap therefore cannot open a screen twice.
+* Back on `Day` leaves the app. The stack is kept in the saved state of the activity, so if Android ends the app in the
+background, it returns to the same screen. A fresh start begins at `Day` with today.
+* `Day` holds "today" as such and not as a date, so it follows midnight, also while the app is in the background. A date
+the user has chosen stays.
+
+*Relation to selecting and undoing:* the two state machines are independent, with one exception: opening `RecordForm` (2)
+sends _settle_. All other changes of screen leave the pending selection alone, so undo is offered on every screen until the
+undo time is over.
+
+=== Inside the forms
+
+A form closes only through the transitions to the final state here; they are the "close" events 8, 13, 14 and 15 above. Back
+in a dialog is the same as cancelling it.
+
+`RecordForm`:
+
+[source,mermaid]
+----
+stateDiagram-v2
+    [*] --> Editing
+    Editing --> [*]: save, no other record affected
+    Editing --> [*]: back, nothing changed
+    Editing --> ConfirmEffects: save, other records affected
+    Editing --> ConfirmDiscard: back, something changed
+    Editing --> ConfirmDelete: delete an existing record
+    ConfirmEffects --> [*]: confirm, saved
+    ConfirmEffects --> ConfirmEffects: confirm, plan has changed / show the new one
+    ConfirmEffects --> Editing: cancel, or times no longer valid
+    ConfirmDiscard --> [*]: discard
+    ConfirmDiscard --> Editing: cancel
+    ConfirmDelete --> [*]: confirm, deleted
+    ConfirmDelete --> Editing: cancel
+----
+
+`ActivityForm`:
+
+[source,mermaid]
+----
+stateDiagram-v2
+    state "Editing" as Edit
+    state "ConfirmDelete" as Delete
+    [*] --> Edit
+    Edit --> [*]: save, archive or restore
+    Edit --> [*]: back, changes are dropped
+    Edit --> Delete: delete an unused activity
+    Delete --> [*]: confirm, deleted
+    Delete --> Edit: cancel, or activity is now in use
+----
+
+Saving invalid input changes no state; the form stays in `Editing` and says what is wrong.
+
+== Interfaces between the modules
+
+=== `TrackerStore`
+
+Declared in `:domain`, implemented by `RoomTrackerStore`, used by the classes in `:domain`.
+
+`observe`:: Emits a snapshot of activities, records of a time range, the start of the first record, the settings and the
+pending selection, and a new one after each change. A snapshot always comes from a single state of the database. A commit
+therefore never shows up as a selection that is missing or counted twice.
+`transaction`:: Runs a block that reads and writes. Transactions run one after the other and are written completely or not
+at all. Each decision is made on what was read in the same transaction, which is why `:domain` needs no lock of its own.
+
+=== `Clock`
+
+Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone, and emits when the minute,
+the date or the time zone changes while someone collects it. Without a collector it does no work.
+
+=== `RecordEditing`
+
+Used by the record screen. Saving takes two steps, because the user confirms effects on other records:
+
+[source,mermaid]
+----
+sequenceDiagram
+    participant UI as Record screen
+    participant E as RecordEditing
+    participant S as TrackerStore
+    UI->>E: open(entry)
+    E->>S: transaction: commit pending selection, read record
+    E-->>UI: record
+    UI->>E: plan(edit)
+    E-->>UI: invalid, or EditPlan with the effects
+    opt other records are affected
+        UI->>UI: user confirms
+    end
+    UI->>E: save(edit, plan)
+    E->>S: transaction: plan again, write if equal
+    E-->>UI: saved, or the new EditPlan
+----
+
+* `open` is also called for a new record, because it commits the pending selection. For an existing one it takes the record
+ID. An entry from a pending start has none yet, so it is opened by its activity, which finds the
+running record even if `UndoTimer` has committed it in the meantime.
+* `save` writes nothing if the plan is no longer the one the user saw. The caller must show the new plan.
+* Deleting a record affects no other record, so it needs no plan.
