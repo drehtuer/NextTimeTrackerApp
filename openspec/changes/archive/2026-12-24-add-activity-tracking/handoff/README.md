@@ -1,6 +1,6 @@
 # Design handoff: activity tracking on Cloudsync
 
-The visual design for tasks 6.3 and 7.1 to 7.8. It answers [the design handover](../../../../docs/design-handover.adoc).
+The visual design for tasks 6.3 and 7.1 to 7.8. It answers [the design handover](../../../../../docs/design-handover.adoc).
 
 - **Mock-ups:** the [NextTimeTracker design](https://claude.ai/artifact/2VRUTbD1NCeieTyVDLwC4W) canvas shows every state in light and dark. Each frame is named after the ID of its state, such as `RECORD-9a`; a letter marks variants. Day, Track and the record form are also shown at a font size of 200 %.
 - **Design system:** [Cloudsync](https://claude.ai/artifact/X3aFsDXLL1qTFopup2nsA4), without new colours apart from the activity colours below.
