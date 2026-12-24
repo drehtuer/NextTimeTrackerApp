@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
+    jacoco
 }
 
 android {
@@ -17,6 +18,16 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
+    }
+
+    testCoverage {
+        jacocoVersion = libs.versions.jacoco.get()
     }
 
     testOptions {
@@ -35,9 +46,14 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Robolectric loads classes without a code source; JaCoCo skips those unless told otherwise.
 tasks.withType<Test>().configureEach {
     // Robolectric reads FileDescriptor internals through SharedSecrets, which Java 21 blocks by default.
     jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+    configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
 }
 
 dependencies {

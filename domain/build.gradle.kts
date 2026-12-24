@@ -1,9 +1,14 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    jacoco
 }
 
 kotlin {
     jvmToolchain(21)
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
 }
 
 dependencies {
@@ -19,4 +24,11 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required = true
+    }
 }
