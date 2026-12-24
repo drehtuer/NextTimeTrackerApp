@@ -10,7 +10,8 @@ xref:../docs/architecture.adoc[docs/architecture.adoc] for how it is built.
 which is plain Kotlin. In `:data` and `:app`, classes that touch Android stay thin and decide nothing themselves;
 logic they need, such as `Navigation`, is a pure function without Android types.
 * `:domain` gets the time and the time zone only from `Clock` or as a parameter, never from the system.
-* Screens change data only through `Tracking`, `Activities` and `RecordEditing`, never through `TrackerStore`.
+* Screens change data only through `Tracking`, `Activities`, `RecordEditing` and `Importing`, never through
+`TrackerStore`.
 * Dependencies have to be free software: no Google Play Services, no Firebase.
 * The app has no network permission, and its data is excluded from Android's cloud backup.
 
