@@ -13,11 +13,12 @@ sealed interface Screen {
 
     data object Track : Screen
 
-    /** [times] are the start and end of a new record, if they are known. */
+    /** [times] are the start and end of a new record, if they are known, and otherwise [date] is its day. */
     data class RecordForm(
         val target: RecordTarget,
         val times: MinuteRange? = null,
         val state: RecordFormState = RecordFormState.EDITING,
+        val date: LocalDate? = null,
     ) : Screen
 
     data object ActivityList : Screen
@@ -37,7 +38,8 @@ sealed interface NavigationEvent {
     /** Without a [date] it goes to today. */
     data class ChooseDate(val date: LocalDate?) : NavigationEvent
 
-    data class OpenRecord(val target: RecordTarget, val times: MinuteRange? = null) : NavigationEvent
+    data class OpenRecord(val target: RecordTarget, val times: MinuteRange? = null, val date: LocalDate? = null) :
+        NavigationEvent
 
     data object OpenTrack : NavigationEvent
 

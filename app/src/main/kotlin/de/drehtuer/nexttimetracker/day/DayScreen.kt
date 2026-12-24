@@ -71,7 +71,7 @@ fun DayScreen(services: ScreenServices, screen: Screen.Day, send: (NavigationEve
             Column {
                 DayBar(day, onChooseDate = { choosesDate = true }, send)
                 if (day.content != DayContent.NoActivities) {
-                    ViewBar(showsTotals, { showsTotals = it }, send)
+                    ViewBar(day, showsTotals, { showsTotals = it }, send)
                 }
             }
         },
@@ -187,14 +187,19 @@ private fun DateButton(day: DayModel, onClick: () -> Unit, modifier: Modifier) {
 
 /** Switches between entries and totals, and adds a record. */
 @Composable
-private fun ViewBar(showsTotals: Boolean, onShowTotals: (Boolean) -> Unit, send: (NavigationEvent) -> Unit) {
+private fun ViewBar(
+    day: DayModel,
+    showsTotals: Boolean,
+    onShowTotals: (Boolean) -> Unit,
+    send: (NavigationEvent) -> Unit,
+) {
     SideOrBelow(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 12.dp),
         below = Below.END,
         side = {
             TextAction(
                 "Add",
-                { send(NavigationEvent.OpenRecord(RecordTarget.New)) },
+                { send(NavigationEvent.OpenRecord(RecordTarget.New, date = day.date)) },
                 icon = R.drawable.ic_add,
                 spoken = "Add a record",
             )

@@ -179,7 +179,7 @@ stateDiagram-v2
 
 | `Day` | Home: entries and totals of one day, the way to correct them | "today" or a date
 | `Track` | Select activities, undo | nothing
-| `RecordForm` | Add, change or delete one record | a record, or the start and end of a new one if they are known
+| `RecordForm` | Add, change or delete one record | a record, or for a new one its start and end if they are known, otherwise its date
 | `ActivityList` | All activities, including archived ones | nothing
 | `ActivityForm` | Create, change, archive, restore or delete one activity | an activity, or nothing for a new one
 | `Settings` | Several activities at a time, undo time | nothing
@@ -224,6 +224,9 @@ stateDiagram-v2
     ConfirmDelete --> [*]: confirm, deleted
     ConfirmDelete --> Editing: cancel
 ----
+
+`RecordEditor` holds what was entered and decides which of these events follows. What was entered survives the end of the
+process, but not the plan of effects: the open question is planned anew and asked again, and nothing is saved without it.
 
 `ActivityForm`:
 

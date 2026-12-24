@@ -19,7 +19,10 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
 
-/** A calendar that starts at [date] and offers no day after [latest]. [onToday] adds the button "Today". */
+/**
+ * A calendar that starts at [date] and offers no day after [latest], not even if [date] is one. [onToday] adds the
+ * button "Today".
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateDialog(
@@ -31,7 +34,8 @@ fun DateDialog(
     onCancel: () -> Unit,
     onToday: (() -> Unit)? = null,
 ) {
-    val state = rememberSaveable(saver = calendarSaver(latest)) { calendarAt(date.toUtcMillis(), latest) }
+    val state =
+        rememberSaveable(saver = calendarSaver(latest)) { calendarAt(minOf(date, latest).toUtcMillis(), latest) }
     DatePickerDialog(
         onDismissRequest = onCancel,
         confirmButton = {

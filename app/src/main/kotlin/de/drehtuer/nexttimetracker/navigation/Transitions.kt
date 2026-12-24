@@ -55,7 +55,7 @@ private fun closeOnBack(event: NavigationEvent) = if (event is Back) Step.Close 
 
 private fun onDay(event: NavigationEvent): Step = when (event) {
     is ChooseDate -> Step.Become(Screen.Day(event.date))
-    is OpenRecord -> Step.Open(Screen.RecordForm(event.target, event.times))
+    is OpenRecord -> Step.Open(Screen.RecordForm(event.target, event.times, date = event.date))
     OpenTrack -> Step.Open(Screen.Track)
     OpenActivities -> Step.Open(Screen.ActivityList)
     OpenSettings -> Step.Open(Screen.Settings)

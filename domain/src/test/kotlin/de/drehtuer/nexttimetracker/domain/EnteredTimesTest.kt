@@ -17,7 +17,7 @@ class EnteredTimesTest {
         Moment(LocalDateTime.parse(time).atZone(zone).toInstant(), zone)
 
     private fun check(
-        start: EnteredTime,
+        start: EnteredTime?,
         end: EnteredTime?,
         isRunning: Boolean = false,
         now: Moment = now("2027-12-01T00:00:00"),
@@ -129,5 +129,38 @@ class EnteredTimesTest {
             CheckedTimes.Valid(first, second),
             check(EnteredTime.of(first, BERLIN), EnteredTime.of(second, BERLIN)),
         )
+    }
+
+    @Test
+    fun `a missing start is reported with the other problems`() {
+        assertEquals(invalid(EditProblem.START_MISSING), check(null, entered("2027-03-01T12:00")))
+        assertEquals(invalid(EditProblem.START_MISSING, EditProblem.END_MISSING), check(null, null))
+        assertEquals(
+            invalid(EditProblem.START_MISSING, EditProblem.END_DOES_NOT_EXIST),
+            check(null, entered("2027-03-28T02:30")),
+        )
+    }
+
+    @Test
+    fun `an entered time can be moved over midnight`() {
+        assertEquals(entered("2027-02-28T23:50"), entered("2027-03-01T00:05").moved(-15, BERLIN))
+        assertEquals(entered("2027-03-01T00:05"), entered("2027-02-28T23:50").moved(15, BERLIN))
+    }
+
+    @Test
+    fun `moving a time counts the minutes that pass when the clocks change`() {
+        assertEquals(entered("2027-03-28T03:05"), entered("2027-03-28T01:50").moved(15, BERLIN))
+        assertEquals(entered("2027-10-31T02:05", Occurrence.FIRST), entered("2027-10-31T01:50").moved(15, BERLIN))
+        assertEquals(
+            entered("2027-10-31T02:05", Occurrence.SECOND),
+            entered("2027-10-31T02:50", Occurrence.FIRST).moved(15, BERLIN),
+        )
+        assertEquals(entered("2027-10-31T03:05"), entered("2027-10-31T02:50", Occurrence.SECOND).moved(15, BERLIN))
+    }
+
+    @Test
+    fun `a time that does not say which minute is meant moves on the clock`() {
+        assertEquals(entered("2027-03-28T02:15"), entered("2027-03-28T02:30").moved(-15, BERLIN))
+        assertEquals(entered("2027-10-31T02:45"), entered("2027-10-31T02:30").moved(15, BERLIN))
     }
 }
