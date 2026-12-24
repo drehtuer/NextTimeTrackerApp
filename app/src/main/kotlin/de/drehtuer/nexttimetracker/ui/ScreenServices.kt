@@ -31,7 +31,7 @@ class ScreenServices(private val store: TrackerStore, val clock: Clock, private 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(range: (ClockReading) -> MinuteRange = { NO_RECORDS }): Flow<Shown> =
         clock.changes.flatMapLatest { now ->
-            store.observe(range(now)).map { Shown(it.withPendingApplied(), undoOffer(it), now) }
+            store.observe(range(now)).map { Shown(it.withPendingApplied().copy(pending = null), undoOffer(it), now) }
         }
 
     /** Carries out what the user decided, one after the other. It is finished even if the user leaves the screen. */

@@ -1,5 +1,6 @@
 package de.drehtuer.nexttimetracker.domain
 
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -8,6 +9,25 @@ import java.util.Locale
 
 private const val MINUTES_PER_HOUR = 60
 private val CLOCK_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+
+private fun LocalDate.format(pattern: String): String = format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH))
+
+/** "Today", "Yesterday" or the weekday, such as "Saturday". */
+fun dayName(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> "Today"
+    today.minusDays(1) -> "Yesterday"
+    else -> date.format("EEEE")
+}
+
+/** What stands below [dayName]: a date that only has the weekday if the name does not have it. */
+fun dayDate(date: LocalDate, today: LocalDate): String =
+    if (date < today.minusDays(1)) dateWithYear("d MMMM", date, today) else dateText(date, today)
+
+/** A date such as "Mon, 1 March", with the year if it is not the current one. */
+fun dateText(date: LocalDate, today: LocalDate): String = dateWithYear("EEE, d MMMM", date, today)
+
+private fun dateWithYear(pattern: String, date: LocalDate, today: LocalDate) =
+    date.format(if (date.year == today.year) pattern else "$pattern yyyy")
 
 /** A duration such as "45 min", "3 h" or "1 h 15 min". */
 fun durationText(minutes: Long): String {

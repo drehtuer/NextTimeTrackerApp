@@ -1,6 +1,7 @@
 package de.drehtuer.nexttimetracker.domain
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.assertEquals
 import org.junit.jupiter.api.Test
@@ -47,5 +48,30 @@ class TimeTextsTest {
 
         assertEquals("01:30 UTC+04:00", text("2014-10-25T21:30:00Z", moscow))
         assertEquals("01:30 UTC+03:00", text("2014-10-25T22:30:00Z", moscow))
+    }
+
+    private val today = LocalDate.parse("2027-03-01")
+
+    private fun names(date: String) = LocalDate.parse(date).let { dayName(it, today) to dayDate(it, today) }
+
+    @Test
+    fun `Two days ago`() {
+        assertEquals("Today" to "Mon, 1 March", names("2027-03-01"))
+        assertEquals("Yesterday" to "Sun, 28 February", names("2027-02-28"))
+        assertEquals("Saturday" to "27 February", names("2027-02-27"))
+    }
+
+    @Test
+    fun `Another year`() {
+        assertEquals("Thursday" to "31 December 2026", names("2026-12-31"))
+        assertEquals("Thu, 31 December 2026", dateText(LocalDate.parse("2026-12-31"), today))
+        assertEquals("Sat, 27 February", dateText(LocalDate.parse("2027-02-27"), today))
+    }
+
+    @Test
+    fun `yesterday can be in another year`() {
+        val newYear = LocalDate.parse("2027-01-01")
+        assertEquals("Yesterday", dayName(newYear.minusDays(1), newYear))
+        assertEquals("Thu, 31 December 2026", dayDate(newYear.minusDays(1), newYear))
     }
 }
