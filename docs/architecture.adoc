@@ -2,11 +2,6 @@
 
 How NextTimeTracker is built. What it does is specified in `openspec/specs/`; this document does not repeat it.
 
-NOTE: Planned in change `add-activity-tracking`. Verified against the code, except for these open items: `ScreenServices`,
-`RecordEditor`, `AppScreens` and the date of `RecordForm`, which were added during the implementation; who uses
-`TrackerStore` and `Clock`, and what they guarantee; a record or activity that is gone; the stored colour and icon keys;
-copying the data to a new phone.
-
 == Building blocks
 
 [source,mermaid]
@@ -33,7 +28,7 @@ flowchart LR
     UI --> SERV
     UI --> DAY
     SERV --> TRACK & ACT & EDIT & PORTS
-    TIMER --> TRACK
+    TIMER --> TRACK & PORTS
     TRACK & ACT & EDIT --> PORTS
     STORE -. implements .-> PORTS
     CLOCK -. implements .-> PORTS
@@ -50,10 +45,10 @@ a pure function and reads nothing itself.
 the build enforces.
 `:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on
 `:domain`, and on `:data` only to create the store.
-* `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and the
-use cases `Tracking`, `Activities` and `RecordEditing`. It keeps `TrackerStore` to itself, so a screen cannot change data in
-another way. What the user decided is carried out in a scope that lives as long as the app, so leaving a screen does not
-interrupt it.
+* `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and
+the use cases `Tracking`, `Activities` and `RecordEditing`. It keeps `TrackerStore` to itself, so a screen cannot change
+data in another way. It also passes on the `Clock`, for the time that is left to undo. What the user decided is carried
+out in a scope that lives as long as the app, so leaving a screen does not interrupt it.
 * What a screen says is worked out by pure functions, such as `trackRows`. The composables only draw it.
 
 == Time
@@ -78,9 +73,12 @@ well as "one activity at a time", inside the transaction that writes. Setting th
 overlaps, so readers must cope with them.
 * The database enforces unique activity names, and that an activity with records cannot be deleted.
 * When a running record is split, the running part keeps the ID.
+* The colour and icon of an activity are stored as keys into the fixed sets `ActivityColour` and `ActivityIcon` in `:app`.
+A key must never be renamed. One that the app does not know is shown as the default.
 * Untracked time is never stored. `DayCalculator` derives it from the gaps.
 
-The data stays on the phone: the app has no network permission and is excluded from Android's cloud backup.
+The app sends the data nowhere: it has no network permission and is excluded from Android's cloud backup. Copying the data
+directly to a new phone, while that one is set up, is allowed on purpose.
 
 == Selecting and undoing
 
@@ -251,22 +249,28 @@ stateDiagram-v2
 
 Saving invalid input changes no state; the form stays in `Editing` and says what is wrong.
 
+If the record or activity of a form no longer exists, the form says so instead of showing its fields, and can only be
+closed. This is not a state of its own. An open question about effects returns to `Editing` first.
+
 == Interfaces between the modules
 
 === `TrackerStore`
 
-Declared in `:domain`, implemented by `RoomTrackerStore`, used by the classes in `:domain`.
+Declared in `:domain`, implemented by `RoomTrackerStore`. The use cases in `:domain` read and write through it. In `:app`,
+`ScreenServices` and `UndoTimer` only observe it.
 
-`observe`:: Emits a snapshot of activities, records of a time range, the start of the first record, the settings and the
-pending selection, and a new one after each change. A snapshot always comes from a single state of the database. A commit
-therefore never shows up as a selection that is missing or counted twice.
+`observe`:: Emits a snapshot of activities, records of a time range, all running records whatever the range, the start
+of the first record, the settings and the pending selection, and a new one after each change. A snapshot always comes
+from a single state of the database. A commit therefore never shows up as a selection that is missing or counted twice.
 `transaction`:: Runs a block that reads and writes. Transactions run one after the other and are written completely or not
 at all. Each decision is made on what was read in the same transaction, which is why `:domain` needs no lock of its own.
 
 === `Clock`
 
-Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone, and emits when the minute,
-the date or the time zone changes while someone collects it. Without a collector it does no work.
+Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone. Whoever collects its
+changes gets the current minute and time zone at once, and again whenever one of them changes. Without a collector it
+does no work. `:domain` uses it for every decision about time; in `:app`, `ScreenServices`, `UndoTimer` and the undo bar
+use it.
 
 === `RecordEditing`
 
@@ -282,17 +286,19 @@ sequenceDiagram
     E->>S: transaction: commit pending selection, read record
     E-->>UI: record
     UI->>E: plan(edit)
-    E-->>UI: invalid, or EditPlan with the effects
+    E-->>UI: invalid, record is gone, or EditPlan with the effects
     opt other records are affected
         UI->>UI: user confirms
     end
     UI->>E: save(edit, plan)
     E->>S: transaction: plan again, write if equal
-    E-->>UI: saved, or the new EditPlan
+    E-->>UI: saved, or the new result of planning
 ----
 
 * `open` is also called for a new record, because it commits the pending selection. For an existing one it takes the record
 ID. An entry from a pending start has none yet, so it is opened by its activity, which finds the
 running record even if `UndoTimer` has committed it in the meantime.
-* `save` writes nothing if the plan is no longer the one the user saw. The caller must show the new plan.
+* `save` writes nothing if the plan is no longer the one the user saw. The caller must show the new result: another plan,
+what is invalid, or that the record is gone.
+* A record can be gone at every step, because it was deleted or replaced in the meantime. `open` then returns nothing.
 * Deleting a record affects no other record, so it needs no plan.
