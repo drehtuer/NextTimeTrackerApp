@@ -1,11 +1,19 @@
-= Design brief
+= Design handover
 
-The brief for Claude Design: everything that is needed to design NextTimeTracker on the design system Cloudsync. The
-result goes to `openspec/changes/add-activity-tracking/handoff/`; its wording and values are then added to the specs. Once
-the screens are built, the specs are what counts, and this brief is not kept up to date.
+This is the handover to Claude Design for the visual design of NextTimeTracker. It contains everything that is needed; no
+other file of the repository has to be read. The result goes to `openspec/changes/add-activity-tracking/handoff/`, and its
+wording and values are then added to the specs. Once the screens are built, the specs are what counts, and this document
+is not kept up to date.
 
-What the app does in detail is in the link:../openspec/changes/add-activity-tracking/specs/[specs of the change], how it
-is built in xref:architecture.adoc[the architecture].
+== Where the project stands
+
+* *Built and tested:* all rules for tracking, days, totals and corrections, the database, the undo timer, and the
+navigation between the screens.
+* *Waiting for the design:* every screen, the theme, the wording, the activity colours and icons, and the app icon. The app
+shows an empty screen until then.
+* *Fixed:* what the app does, which screens there are and what leads from one to the other. If the design needs a change
+there, please propose it as a question instead of drawing it, because it changes the specs.
+* *Open, for the design to decide:* layout, wording, the gestures and controls, and everything in <<_questions_for_the_design>>.
 
 == The app
 
@@ -28,8 +36,8 @@ What matters, in this order:
 
 * *Platform:* Android 17 with Jetpack Compose and Material 3. English only, times with 24 hours.
 * *Design system:* https://claude.ai/artifact/X3aFsDXLL1qTFopup2nsA4[Cloudsync], shared with NextAlarm, NextGallery and
-NextRss. Use its tokens for colours, type, shapes and spacing, with its fixed palette and no dynamic colour. New tokens
-are proposed as additions and marked as new.
+NextRss. Use its tokens for colours, type, shapes and spacing, with its fixed palette and no dynamic colour. The values are
+in <<_cloudsync_values>>. New tokens are proposed as additions and marked as new.
 * *Light and dark* for every screen, following the system.
 * *Accessibility:* text has a contrast of at least 4.5:1, icons and the edges of controls 3:1. Touch targets are at least
 48 dp. Every screen works at a font size of 200 %. Colour is never the only sign: an activity always has its name or
@@ -52,8 +60,10 @@ flowchart LR
     ActivityList -->|open or create| ActivityForm
 ----
 
-Every screen goes back to the one it was opened from; back on Day leaves the app. The complete map is in
-xref:architecture.adoc#_screens_and_navigation[Screens and navigation].
+Every screen goes back to the one it was opened from; back on Day leaves the app. Back closes an open dialog first. After
+Android has ended the app in the background, it returns to the same screen and dialog; a fresh start shows today.
+
+On Day, an activity can be created only while there is none; otherwise it is on Track and ActivityList.
 
 *Undo* belongs to no screen. After a selection it is offered for 3, 5 or 10 seconds on whatever screen the user is, and it
 has to say what it undoes. It must not cover what the user needs next, and must not be taken for the back button.
@@ -85,8 +95,17 @@ One day as a list in order of time, and its totals. Each entry has a start, an e
 | DAY-15 | Choosing a date | Previous day, next day, and any date up to today. Days in the future cannot be chosen; on today, there is no next day.
 |===
 
-Selecting a record opens it, selecting "Untracked" adds a record for exactly that time, and there is a way to add one with
-free times. "Untracked" has to look clearly different from every activity.
+*Behaviour:*
+
+* Selecting a record opens it, also the running one. Selecting "Untracked" adds a record for exactly that time, and there is
+a way to add one with free times.
+* The running activity and "Untracked" up to now grow every minute. When midnight passes, today becomes the new day; a date
+that the user has chosen stays.
+* A day has 23 or 25 hours when the clocks change. Overlapping activities each count in full, so the totals can then be
+more than the length of the day.
+* Time before the very first record and time after now is not "Untracked".
+
+ "Untracked" has to look clearly different from every activity.
 
 === Track
 
@@ -104,6 +123,15 @@ All activities that are not archived, by name. Selecting one starts it, or stops
 | TRACK-6 | No activities | Offers to create one. Also when all are archived.
 | TRACK-7 | Many activities | 30 of them, some with long names.
 |===
+
+*Behaviour:*
+
+* Selecting takes effect at once on the screen. With one activity at a time, starting another ends the one that is running.
+* During the undo time, selecting the activity whose start is pending does nothing, so a double tap is harmless. Selecting an
+activity whose stop is pending undoes the stop.
+* Only the last selection can be undone. The undo time starts anew with each selection. With undo turned off, nothing is
+offered.
+* Opening a record, archiving or deleting an activity, and changing whether several can be tracked end the undo time.
 
 === RecordForm
 
@@ -129,6 +157,14 @@ results. Nothing changes until the user saves.
 | RECORD-13 | The record is gone | It was deleted in the meantime.
 |===
 
+*Behaviour:*
+
+* All times are full minutes. A record can begin on one day and end on another.
+* Saving closes the form. If it would change other records, RECORD-9 asks first; there is no undo after that. A record that
+is covered completely is removed, one that is covered in the middle is split in two.
+* If several activities can be tracked at a time, only records of the same activity are affected.
+* Going back without a change closes the form at once.
+
 === ActivityList
 
 [cols="1,3,6"]
@@ -153,6 +189,9 @@ results. Nothing changes until the user saves.
 | ACTIVITY-6 | Delete the activity? | Confirm or cancel.
 | ACTIVITY-7 | Not deleted after all | The activity is in use now, for example because it was just selected. Offers archiving.
 |===
+
+*Behaviour:* saving, archiving and restoring close the form without asking. Going back drops what was changed, also without
+asking. Names are compared without regard to upper and lower case, and to spaces around them.
 
 === Settings
 
@@ -183,16 +222,96 @@ neutral one as the default.
 An adaptive icon with foreground, background and a monochrome version, that belongs to the family of NextAlarm,
 NextGallery and NextRss (`#00639B` as the background). The current one is a placeholder.
 
+== Questions for the design
+
+The handoff should answer each of these, with a short reason:
+
+. How does the user get from a wrong time to a corrected one, and how many taps does it take? The usual case: "Work" is
+still running at 13:10, but lunch began at 12:00.
+. How does Day show the entries and the totals: together, or one after the other? What is visible without scrolling?
+. Does the height of an entry follow its duration? DAY-13 needs entries of one minute that can be selected.
+. Where is undo shown, so that it covers neither the list nor the controls at the bottom?
+. How are date and time entered: with Material's pickers, or something quicker for corrections of a few minutes?
+. What does a new record with free times start with (RECORD-4)?
+. Are the actions of ActivityForm (archive, restore, delete) in the top bar or in the form?
+. Which colour and icon does a new activity start with?
+
+== Cloudsync values
+
+The colours are the same in NextAlarm and NextRss. The Cloudsync artifact is what counts if it differs.
+
+[cols="3,2,2"]
+|===
+| Material role | Light | Dark
+
+| `primary` | `#00639B` | `#99CBFF`
+| `onPrimary` | `#FFFFFF` | `#003354`
+| `primaryContainer` | `#CFE5FF` | `#004A76`
+| `onPrimaryContainer` | `#001D33` | `#CFE5FF`
+| `secondary` | `#8A5100` | `#FFB870`
+| `onSecondary` | `#FFFFFF` | `#4A2800`
+| `secondaryContainer` | `#FFDCBE` | `#693C00`
+| `onSecondaryContainer` | `#2C1600` | `#FFDCBE`
+| `background`, `surface` | `#F8F8F8` | `#121212`
+| `onBackground`, `onSurface` | `#1B1B1B` | `#E6E6E6`
+| `surfaceContainer` | `#EDEDED` | `#1E1E1E`
+| `surfaceContainerHigh` | `#E4E4E4` | `#2A2A2A`
+| `surfaceVariant` | `#E2E2E2` | `#303030`
+| `onSurfaceVariant` | `#474747` | `#C6C6C6`
+| `outline` | `#767676` | `#929292`
+| `outlineVariant` | `#C6C6C6` | `#474747`
+| `inverseSurface` | `#303030` | `#E6E6E6`
+| `inverseOnSurface` | `#F1F1F1` | `#303030`
+| `inversePrimary` | `#99CBFF` | `#00639B`
+| `error` | `#A3161A` | `#FF8E84`
+| `onError` | `#FFFFFF` | `#690005`
+| `errorContainer` | `#FFDAD6` | `#93000A`
+| `onErrorContainer` | `#410002` | `#FFDAD6`
+| success (not a Material role) | `#1E6E3C` | `#7FD99A`
+| success container | `#C8EFD2` | `#0B3D1E`
+|===
+
+* *Type:* Roboto, the system font. The sizes in NextRss are 36, 24 and 18 for titles, 16 and 14 for text and 12 for labels.
+Times use tabular figures, so that they line up.
+* *Shapes:* corners of 8 dp for fields and snackbars, 12 dp for cards and banners, 28 dp for dialogs. Buttons are fully
+round.
+* *Spacing:* a grid of 4 dp, with 16 dp at the sides of a screen.
+
+== Wording so far
+
+These texts exist in the code or the specs. All others are for the design to write. Short and plain, in sentence case, and
+without blaming the user.
+
+[cols="3,5"]
+|===
+| Text | Where
+
+| "Untracked" | Time without an activity. No activity can have this name.
+| "3 h", "45 min", "1 h 15 min", "0 min" | Durations
+| "09:00" | Times, always with 24 hours
+| "02:30 summer time", "02:30 standard time" | Times in the hour that occurs twice
+|===
+
+Durations and the repeated hour are suggestions; the handoff has the final word.
+
 == What the handoff contains
 
-* A `README.md` with the decisions, tokens (existing and new), components with their sizes, all wording, and the spoken
-labels.
-* Mock-ups of every state above, in light and dark, and of Day, Track and RecordForm at a font size of 200 %.
+* A `README.md` with the decisions, the answers to the questions above, tokens (existing and new), components with their
+sizes, all wording, and the spoken labels.
+* Mock-ups of every state above, in light and dark, and of Day, Track and RecordForm at a font size of 200 %. File names or
+captions use the IDs of the states.
 * The colour and icon sets with their keys, and the icons as Android vector drawables, white, 24 dp.
 * The app icon as Android vector drawables and as SVG.
 
-Durations are written "3 h", "45 min" and "1 h 15 min", and the repeated hour as in DAY-11. Both are suggestions; the
-handoff has the final word.
+Icons have to be under a licence that is compatible with free software, such as Apache 2.0 for Material Symbols.
+
+*Before it is handed back, please check:*
+
+* Every ID in this document has a design in light and dark, or a note why it needs none.
+* Text has a contrast of at least 4.5:1, icons and edges 3:1, also on every activity colour.
+* Every touch target is at least 48 dp, including the shortest entry on Day.
+* Every message in RECORD-7 and ACTIVITY-5 has a wording.
+* Every colour and icon has a key.
 
 == Coverage
 

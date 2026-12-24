@@ -39,8 +39,8 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 6. Visual design
 
-- [x] 6.1 Write the brief for Claude Design in `docs/design-brief.adoc`: the screens and all their states from the specs, the transitions from `docs/architecture.adoc`, "Screens and navigation", with correcting a time as the main reason to open the app, light and dark, the Cloudsync tokens, activity colours and icons, and the app icon; verify that every requirement with something to show is covered
-- [ ] 6.2 (owner) Have the design made with Claude Design on Cloudsync, and add the result to this change as `handoff/`; verify that every state in the brief has a design
+- [x] 6.1 Write the handover to Claude Design in `docs/design-handover.adoc`: the screens and all their states from the specs, the transitions from `docs/architecture.adoc`, "Screens and navigation", with correcting a time as the main reason to open the app, light and dark, the Cloudsync tokens, activity colours and icons, and the app icon; verify that every requirement with something to show is covered
+- [ ] 6.2 (owner) Have the design made with Claude Design on Cloudsync, and add the result to this change as `handoff/`; verify that every state in the handover has a design
 - [ ] 6.3 Add the wording and visual values from the design to the specs of this change; verify with `openspec validate add-activity-tracking --strict`
 
 ## 7. Screens (`:app`)
