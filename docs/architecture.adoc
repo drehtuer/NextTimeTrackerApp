@@ -11,6 +11,7 @@ NOTE: Planned in change `add-activity-tracking`, not verified against the code y
 flowchart LR
     subgraph app[":app (Android)"]
         UI["Compose screens"]
+        SERV["ScreenServices"]
         NAV["Navigation"]
         TIMER["UndoTimer"]
         CLOCK["AndroidClock"]
@@ -26,7 +27,9 @@ flowchart LR
         STORE["RoomTrackerStore"]
     end
     UI --> NAV
-    UI --> TRACK & ACT & EDIT & DAY
+    UI --> SERV
+    UI --> DAY
+    SERV --> TRACK & ACT & EDIT & PORTS
     TIMER --> TRACK
     TRACK & ACT & EDIT --> PORTS
     STORE -. implements .-> PORTS
@@ -43,8 +46,12 @@ a pure function and reads nothing itself.
 `:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
 the build enforces.
 `:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on `:domain`, and on `:data` only to create the
-store. Screens change data only through `Tracking`, `Activities` and `RecordEditing`, never through `TrackerStore`; nothing
-but review enforces this.
+store.
+* `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and the
+use cases `Tracking`, `Activities` and `RecordEditing`. It keeps `TrackerStore` to itself, so a screen cannot change data in
+another way. What the user decided is carried out in a scope that lives as long as the app, so leaving a screen does not
+interrupt it.
+* What a screen says is worked out by pure functions, such as `trackRows`. The composables only draw it.
 
 == Time
 
