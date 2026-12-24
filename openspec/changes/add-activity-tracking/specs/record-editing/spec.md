@@ -11,7 +11,7 @@ The app SHALL have a separate view in which one record is added, changed or dele
 
 #### Scenario: Leave without saving
 - **WHEN** the user changes the start time and leaves the view without saving
-- **THEN** the app asks whether to discard the change
+- **THEN** the app asks "Discard changes?" with the text "What you changed in this record is lost." and the choices "Keep editing" and "Discard"
 - **AND** after discarding, the record is as it was before
 
 ### Requirement: Add a record
@@ -48,11 +48,11 @@ A record SHALL end at least one minute after it starts, and neither its start no
 
 #### Scenario: End before start
 - **WHEN** the user enters a start of 12:00 and an end of 11:30 on the same day
-- **THEN** the record cannot be saved and the app says that the end must be after the start
+- **THEN** the record cannot be saved and the app says "The end has to be after the start."
 
 #### Scenario: Future end
 - **WHEN** it is 15:00 and the user enters an end of 16:00 today
-- **THEN** the record cannot be saved and the app says that the end is in the future
+- **THEN** the record cannot be saved and the app says "The end is in the future."
 
 #### Scenario: Record over midnight
 - **WHEN** the user enters a start of 23:00 and an end of 07:00 on the next day
@@ -63,11 +63,12 @@ Entered times SHALL be taken as local times in the phone's current time zone. If
 
 #### Scenario: Time occurs twice
 - **WHEN** the time zone is Europe/Berlin and the user enters 02:30 on 31 October 2027
-- **THEN** the app lets the user choose between 02:30 summer time and 02:30 standard time
+- **THEN** the app says "The clocks go back, so 02:30 occurs twice." and lets the user choose between "02:30 summer time" and "02:30 standard time"
+- **AND** neither of them is selected at first
 
 #### Scenario: Time does not exist
 - **WHEN** the time zone is Europe/Berlin and the user enters 02:30 on 28 March 2027
-- **THEN** the record cannot be saved and the app says that this time does not exist on that day
+- **THEN** the record cannot be saved and the app says "02:30 does not exist on this day. The clocks go from 02:00 to 03:00."
 
 ### Requirement: A saved record replaces what it overlaps
 While one activity is tracked at a time, a saved record SHALL take the whole time from its start to its end. Records it overlaps SHALL be shortened, split in two, or removed if nothing is left of them.
@@ -124,3 +125,81 @@ While one activity is tracked at a time, a record saved within the time of the r
 - **WHEN** it is 14:00, "Work" is running since 09:00 and the user adds "Lunch" from 12:00 to 12:30
 - **THEN** there is a record of "Work" from 09:00 to 12:00 and one of "Lunch" from 12:00 to 12:30
 - **AND** "Work" is running since 12:30
+
+### Requirement: Record form
+The form SHALL have the title "New record" or "Edit record" and the fields "Activity", "Start date", "Start time", "End date" and "End time", followed by "Duration". While the record is running, "End" shows "Still running". A field without a value SHALL show "Choose". The activity is chosen under "Choose an activity". "Save" SHALL always be available, and an existing record SHALL also have "Delete".
+
+#### Scenario: Running record
+- **WHEN** the user opens the record of "Work", which is running since 12:30, at 13:10
+- **THEN** the end is shown as "Still running" with "Set an end", and the duration as "40 min so far"
+
+#### Scenario: New record with free times
+- **WHEN** the user adds a record with free times while 27 February is shown
+- **THEN** both dates are 27 February, and the activity and both times show "Choose"
+
+#### Scenario: Record of an archived activity
+- **WHEN** the user opens "Choose an activity" for a record of the archived activity "Garden"
+- **THEN** "Garden" is listed with "Archived", and no other archived activity is
+
+### Requirement: Enter times
+Below each time the form SHALL offer "−15 min", "−5 min", "+5 min" and "+15 min", which move the time and, over midnight, the date. They SHALL be disabled while there is no time. Selecting a date or time SHALL open a dialog titled like the field, with "Cancel" and "Set date", or with the fields "Hour" and "Minute", "Cancel" and "Set time".
+
+#### Scenario: Small correction
+- **WHEN** the start is 12:15 and the user selects "−15 min" below it
+- **THEN** the start is 12:00
+
+#### Scenario: Over midnight
+- **WHEN** the start is 1 March, 00:05 and the user selects "−15 min" below it
+- **THEN** the start is 28 February, 23:50
+
+#### Scenario: Time buttons read aloud
+- **WHEN** the screen reader reaches "−15 min" below the start
+- **THEN** it reads "Start 15 minutes earlier"
+
+### Requirement: Messages for missing values
+After "Save", the form SHALL show each problem below its field, and SHALL remove the message when the value is changed. Without an activity it says "Choose an activity.", without a start "Choose a start time.", and without an end "Choose an end time.", unless the record is running.
+
+#### Scenario: Nothing entered
+- **WHEN** the user opens a new record with free times and selects "Save"
+- **THEN** the form shows "Choose an activity.", "Choose a start time." and "Choose an end time."
+
+#### Scenario: Value changed
+- **WHEN** the form shows "Choose an activity." and the user chooses one
+- **THEN** this message disappears and the others stay
+
+### Requirement: Messages for invalid times
+Invalid times SHALL have these messages:
+
+| Problem | Text |
+| --- | --- |
+| End not after the start | "The end has to be after the start." |
+| Start in the future | "The start is in the future." |
+| End in the future | "The end is in the future." |
+| Time does not exist | "{time} does not exist on this day. The clocks go from {time} to {time}." |
+| Time occurs twice, nothing chosen | "Choose which {time} you mean." |
+
+#### Scenario: Clocks go back
+- **WHEN** the time zone is Europe/Berlin, the user enters an end of 02:30 on 31 October 2027 and saves without choosing one of the two
+- **THEN** the record is not saved and the form shows "Choose which 02:30 you mean."
+
+### Requirement: Wording for deleting a record
+Before a record is deleted, the app SHALL ask "Delete this record?" with "Cancel" and "Delete". The text SHALL be "{name}, {times}, is removed from the day. This cannot be undone.", or for a running record "{name} has been running since {time}. Deleting the record also stops it. This cannot be undone."
+
+#### Scenario: Running record
+- **WHEN** the user selects "Delete" for "Work", which is running since 12:30
+- **THEN** the app says "Work has been running since 12:30. Deleting the record also stops it. This cannot be undone."
+
+### Requirement: Wording for effects on other records
+Before other records are changed, the app SHALL ask "Change other records?" with "Saving also changes these records. This cannot be undone." and "Cancel" and "Save". For each of these records it SHALL show the name, "Now {times}", and the times of each part that remains, or "Removed".
+
+#### Scenario: Record split
+- **WHEN** adding "Lunch" from 12:00 to 12:30 would split "Work" from 09:00 to 17:00
+- **THEN** the app shows "Work" with "Now 09:00 – 17:00", "09:00 – 12:00" and "12:30 – 17:00"
+
+#### Scenario: Records changed in the meantime
+- **WHEN** the user confirms, but saving would by now have other effects than the ones shown
+- **THEN** nothing is saved, and the app shows the new effects with "Your records have changed in the meantime. Saving now does this:"
+
+#### Scenario: Record deleted in the meantime
+- **WHEN** the edited record does not exist any more
+- **THEN** the app shows "This record is gone", "It was deleted or replaced in the meantime." and "Back to the day"

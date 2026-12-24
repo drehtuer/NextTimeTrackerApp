@@ -17,7 +17,7 @@ Only this phone writes the data. Nextcloud will later receive backups, so nothin
 
 - Preparing code for later changes beyond the data model: no empty modules, no build variants yet.
 - A foreground service or a permanent notification. Nothing in the specs needs one.
-- The look and wording of the screens. They are settled with Claude Design (task group 6).
+- The look and wording of the screens. They were settled with Claude Design (task group 6) and are in the specs; `handoff/` holds the reasons and the drawables.
 
 ## Decisions
 
@@ -198,7 +198,3 @@ stateDiagram-v2
 - [Setting the clock back can make records overlap, or drop a record that would end before it starts] → Accepted. Automatic time corrections are only seconds; the display never shows negative times.
 - [Travelling changes how past days are divided, because the current time zone is used] → Accepted. The stored time zone allows changing this later.
 - [Changing the schema later needs migrations] → Export the Room schemas from the first version on and test every migration.
-
-## Open Questions
-
-- Which colours and icons are in the fixed sets? Claude Design decides this; the data model only stores their keys.

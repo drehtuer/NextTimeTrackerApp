@@ -25,6 +25,7 @@ Not in this change, each planned as a change of its own: import from SimpleTimeT
 - `time-tracking`: starting, switching and stopping activities, undo, tracking several at once, and how times are recorded.
 - `day-view`: the records and totals of one day, including untracked time.
 - `record-editing`: adding, changing and deleting records by hand, and what happens to records they overlap.
+- `visual-design`: the themes, activity colours and icons, components and app icon.
 
 ### Modified Capabilities
 
