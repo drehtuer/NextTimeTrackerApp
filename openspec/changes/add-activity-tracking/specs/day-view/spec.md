@@ -22,7 +22,11 @@ The app SHALL show the records of a day in order of their start, each with its a
 - **THEN** today shows "Lunch" as running
 
 ### Requirement: Choose the day
-The app SHALL open with today and SHALL let the user move to the previous and next day and pick any date up to today. Days in the future SHALL NOT be offered.
+The app SHALL start with the day view of today and SHALL let the user move to the previous and next day and pick any date up to today. Days in the future SHALL NOT be offered.
+
+#### Scenario: Start the app
+- **WHEN** the user starts the app
+- **THEN** the day view shows today, including a running activity
 
 #### Scenario: Previous day
 - **WHEN** today is shown and the user moves to the previous day
@@ -34,7 +38,8 @@ The app SHALL open with today and SHALL let the user move to the previous and ne
 
 #### Scenario: Midnight passes
 - **WHEN** today is shown while midnight passes
-- **THEN** the new day can be reached without restarting the app
+- **THEN** the day view shows the new day as today
+- **AND** the day before can be reached as the previous day
 
 ### Requirement: Days follow local midnight
 A day SHALL last from the start of its date to the start of the next date in the phone's current time zone. It therefore lasts 23 or 25 hours when the clocks change.
