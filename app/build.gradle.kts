@@ -10,7 +10,12 @@ plugins {
 
 android {
     namespace = "de.drehtuer.nexttimetracker"
-    compileSdk = 37
+    // Compose needs at least 37.1 to compile against.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
