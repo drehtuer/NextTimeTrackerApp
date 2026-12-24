@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    jacoco
 }
 
 android {
@@ -29,6 +30,16 @@ android {
         compose = true
     }
 
+    buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
+    }
+
+    testCoverage {
+        jacocoVersion = libs.versions.jacoco.get()
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -40,9 +51,14 @@ kotlin {
     }
 }
 
+// Robolectric loads classes without a code source; JaCoCo skips those unless told otherwise.
 tasks.withType<Test>().configureEach {
     // Robolectric reads FileDescriptor internals through SharedSecrets, which Java 21 blocks by default.
     jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+    configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
 }
 
 dependencies {
