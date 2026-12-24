@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     jacoco
+    `java-test-fixtures`
 }
 
 kotlin {
@@ -15,6 +16,7 @@ dependencies {
     // Part of the interfaces: TrackerStore and Clock emit flows.
     api(libs.kotlinx.coroutines.core)
 
+    // The fakes and helpers in src/testFixtures are shared with the tests of the other modules.
     testImplementation(platform(libs.junit5.bom))
     testImplementation(libs.junit5.jupiter)
     testImplementation(libs.kotlin.test)

@@ -75,6 +75,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(platform(libs.compose.bom))
+    testImplementation(testFixtures(project(":domain")))
     testImplementation(libs.junit4)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
