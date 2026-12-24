@@ -1,0 +1,251 @@
+= Design brief
+
+The brief for Claude Design: everything that is needed to design NextTimeTracker on the design system Cloudsync. The
+result goes to `openspec/changes/add-activity-tracking/handoff/`; its wording and values are then added to the specs. Once
+the screens are built, the specs are what counts, and this brief is not kept up to date.
+
+What the app does in detail is in the link:../openspec/changes/add-activity-tracking/specs/[specs of the change], how it
+is built in xref:architecture.adoc[the architecture].
+
+== The app
+
+A time tracker for one person on one phone, the Google Pixel 10a (6.3 inches, 1080 × 2424, portrait). The user selects
+what they are doing, for example "Work", "Lunch" or "Sleep"; selecting something else ends it. All times are full minutes.
+
+*Correcting a time is the main reason to open the app.* Switching activities will mostly happen in a widget that comes
+later. Whoever opens the app usually forgot to switch, sees that a time is wrong, and wants to repair it quickly. The app
+therefore starts with the day view, and the way from there to a corrected record should be as short and obvious as
+possible.
+
+What matters, in this order:
+
+. Seeing at once what is wrong with today: a gap, a record that is too long, the wrong activity.
+. Correcting it in a few taps, without fear of breaking something else.
+. Seeing what is running, and switching it.
+. Seeing how much time each activity took.
+
+== What is given
+
+* *Platform:* Android 17 with Jetpack Compose and Material 3. English only, times with 24 hours.
+* *Design system:* https://claude.ai/artifact/X3aFsDXLL1qTFopup2nsA4[Cloudsync], shared with NextAlarm, NextGallery and
+NextRss. Use its tokens for colours, type, shapes and spacing, with its fixed palette and no dynamic colour. New tokens
+are proposed as additions and marked as new.
+* *Light and dark* for every screen, following the system.
+* *Accessibility:* text has a contrast of at least 4.5:1, icons and the edges of controls 3:1. Touch targets are at least
+48 dp. Every screen works at a font size of 200 %. Colour is never the only sign: an activity always has its name or
+icon, and "Untracked" and "running" can be told apart without colour. Every control that is only an icon needs a spoken
+label.
+* *Screens and transitions* as below. The map is fixed; how a transition is offered (button, icon, gesture) is open.
+* *Animation* only where it explains something, and none that is needed to understand a state.
+
+== Screens and transitions
+
+[source,mermaid]
+----
+flowchart LR
+    Day["Day (home)"] -->|open or add record| RecordForm
+    Day -->|open tracking| Track
+    Day -->|open activities| ActivityList
+    Day -->|open settings| Settings
+    Day -->|create the first activity| ActivityForm
+    Track -->|create activity| ActivityForm
+    ActivityList -->|open or create| ActivityForm
+----
+
+Every screen goes back to the one it was opened from; back on Day leaves the app. The complete map is in
+xref:architecture.adoc#_screens_and_navigation[Screens and navigation].
+
+*Undo* belongs to no screen. After a selection it is offered for 3, 5 or 10 seconds on whatever screen the user is, and it
+has to say what it undoes. It must not cover what the user needs next, and must not be taken for the back button.
+
+Each state below needs a design, in light and dark. The IDs are for reference in the handoff.
+
+=== Day
+
+One day as a list in order of time, and its totals. Each entry has a start, an end and a duration.
+
+[cols="1,3,6"]
+|===
+| ID | State | What it shows
+
+| DAY-1 | Today, one activity running | Records, "Untracked" gaps between them, and the running activity up to now, marked as running. For example Sleep 00:00–07:00 (began the day before), Untracked 07:00–08:30, Work 08:30–12:00, Lunch 12:00–12:30, Work since 12:30.
+| DAY-2 | Today, nothing running | The last entry is "Untracked" up to now.
+| DAY-3 | Today, just started | The running activity with a duration of 0 minutes.
+| DAY-4 | Past day | As DAY-1 without a running entry; the next day can be reached.
+| DAY-5 | Totals | Total of each activity, longest first, and "Untracked" last. With one activity and with twelve.
+| DAY-6 | First start | There is no activity yet; the app offers to create the first one.
+| DAY-7 | Activities, but no record yet | Nothing was ever tracked. Leads to tracking.
+| DAY-8 | Day before the first record | Empty, and not "Untracked".
+| DAY-9 | Day without any record | "Untracked" for the whole day.
+| DAY-10 | Over midnight | Marks for a record that began on the previous day, and for one that continues on the next.
+| DAY-11 | Repeated hour | On the day the clocks go back, times such as "02:30 summer time" and "02:30 standard time" in the same list.
+| DAY-12 | Overlapping activities | Travel 08:00–09:00 and Reading 08:30–09:30, when several activities can be tracked at a time.
+| DAY-13 | Many short entries | 40 entries, some of them 1 minute long. Each can still be selected.
+| DAY-14 | Undo is offered | The selection is shown as running already.
+| DAY-15 | Choosing a date | Previous day, next day, and any date up to today. Days in the future cannot be chosen; on today, there is no next day.
+|===
+
+Selecting a record opens it, selecting "Untracked" adds a record for exactly that time, and there is a way to add one with
+free times. "Untracked" has to look clearly different from every activity.
+
+=== Track
+
+All activities that are not archived, by name. Selecting one starts it, or stops it if it is running.
+
+[cols="1,3,6"]
+|===
+| ID | State | What it shows
+
+| TRACK-1 | Nothing running | The activities, for example six.
+| TRACK-2 | One running | Which one, since when, and for how long.
+| TRACK-3 | Several running | Two at the same time, if the setting allows it.
+| TRACK-4 | Undo after a start or a switch | The new activity is shown as running, and undo is offered.
+| TRACK-5 | Undo after a stop | The activity is shown as stopped, and undo is offered.
+| TRACK-6 | No activities | Offers to create one. Also when all are archived.
+| TRACK-7 | Many activities | 30 of them, some with long names.
+|===
+
+=== RecordForm
+
+Adds, changes or deletes one record. Shows the activity, start date and time, end date and time, and the duration that
+results. Nothing changes until the user saves.
+
+[cols="1,3,6"]
+|===
+| ID | State | What it shows
+
+| RECORD-1 | Change a record | All fields filled, save and delete.
+| RECORD-2 | Change the running record | It has no end. The user can give it one, which stops the activity.
+| RECORD-3 | Add a record for untracked time | Start and end filled, the activity still to be chosen. No delete.
+| RECORD-4 | Add a record with free times | Nothing filled yet, or sensible suggestions; please decide.
+| RECORD-5 | Choosing the activity | Archived ones are missing, except the one the record already has.
+| RECORD-6 | Choosing a date and a time | Quick for small corrections: most are a few minutes or up to an hour.
+| RECORD-7 | Invalid times | One message for each: the end is not after the start; the start or the end is in the future; the time does not exist on that day; the end is missing; no activity is chosen. Several can apply at once.
+| RECORD-8 | Time that occurs twice | The user chooses between "02:30 summer time" and "02:30 standard time".
+| RECORD-9 | Confirm effects on other records | Which records are shortened, split or removed, with their times before and after. For example "Work 09:00–17:00" becomes "Work 09:00–12:00" and "Work 12:30–17:00". With one and with five affected records.
+| RECORD-10 | The effects have changed | As RECORD-9, and says that the records have changed since.
+| RECORD-11 | Discard changes? | After going back with something changed.
+| RECORD-12 | Delete the record? | Also for the running one, which is then no longer running.
+| RECORD-13 | The record is gone | It was deleted in the meantime.
+|===
+
+=== ActivityList
+
+[cols="1,3,6"]
+|===
+| ID | State | What it shows
+
+| LIST-1 | Active and archived activities | By name, archived ones apart from the others. Create a new one.
+| LIST-2 | None yet | Offers to create one.
+|===
+
+=== ActivityForm
+
+[cols="1,3,6"]
+|===
+| ID | State | What it shows
+
+| ACTIVITY-1 | New | Name, colour, icon.
+| ACTIVITY-2 | Change one that has records or is running | Can be archived, but not deleted. Says why, if that helps.
+| ACTIVITY-3 | Change an unused one | Can be archived or deleted.
+| ACTIVITY-4 | Archived | Can be restored, and deleted if it is unused.
+| ACTIVITY-5 | Invalid name | One message for each: a name is needed; the name is taken; an archived activity has this name; the name is reserved ("Untracked").
+| ACTIVITY-6 | Delete the activity? | Confirm or cancel.
+| ACTIVITY-7 | Not deleted after all | The activity is in use now, for example because it was just selected. Offers archiving.
+|===
+
+=== Settings
+
+[cols="1,3,6"]
+|===
+| ID | State | What it shows
+
+| SETTINGS-1 | Default | Several activities at a time: off. Undo time: 5 seconds, of off, 3, 5 and 10.
+| SETTINGS-2 | Several activities on | Says what turning it off does while several are running: only the one started last keeps running.
+|===
+
+== Activity colours and icons
+
+Each activity has a colour and an icon from fixed sets. The app stores only the key of each, so every theme can have its
+own shade.
+
+* *Colours:* a set of about 12, each with a light and a dark shade and a colour for content on it. They have to be told
+apart next to each other in a list, also with a colour vision deficiency as far as possible, and must not be confused with
+Cloudsync's colours for errors and for syncing. "Untracked" gets a neutral look that is not in the set.
+* *Icons:* a set of about 40 from Material Symbols Rounded, for everyday activities: work, meetings, study, sleep, food,
+cooking, housework, shopping, commuting, sport, reading, music, games, family, friends, health, garden, pets, and a
+neutral one as the default.
+* *Keys:* short lower-case names in English, such as `blue` and `restaurant`. They cannot be changed later.
+* Which colour and icon a new activity starts with.
+
+== App icon
+
+An adaptive icon with foreground, background and a monochrome version, that belongs to the family of NextAlarm,
+NextGallery and NextRss (`#00639B` as the background). The current one is a placeholder.
+
+== What the handoff contains
+
+* A `README.md` with the decisions, tokens (existing and new), components with their sizes, all wording, and the spoken
+labels.
+* Mock-ups of every state above, in light and dark, and of Day, Track and RecordForm at a font size of 200 %.
+* The colour and icon sets with their keys, and the icons as Android vector drawables, white, 24 dp.
+* The app icon as Android vector drawables and as SVG.
+
+Durations are written "3 h", "45 min" and "1 h 15 min", and the repeated hour as in DAY-11. Both are suggestions; the
+handoff has the final word.
+
+== Coverage
+
+Every requirement that has something to show, and the states that show it.
+
+[cols="2,4,4"]
+|===
+| Spec | Requirement | States
+
+.6+| activities
+| Create activities | DAY-6, TRACK-6, LIST-2, ACTIVITY-1
+| Activity names are unique | ACTIVITY-5
+| Edit activities | ACTIVITY-2, ACTIVITY-3
+| Archive activities | LIST-1, ACTIVITY-2, ACTIVITY-3, ACTIVITY-4
+| Delete only unused activities | ACTIVITY-2, ACTIVITY-3, ACTIVITY-6, ACTIVITY-7
+| Order of activities | TRACK-1, TRACK-7, LIST-1
+
+.8+| day-view
+| Show the activities of a day | DAY-1, DAY-2, DAY-3, DAY-4, DAY-13, DAY-14
+| Choose the day | DAY-1, DAY-4, DAY-15
+| Days follow local midnight | DAY-10, DAY-11
+| Untracked time is shown | DAY-1, DAY-2, DAY-9
+| Where untracked time begins and ends | DAY-7, DAY-8
+| Totals of the day | DAY-5
+| Totals with overlapping activities | DAY-12
+| Open records from the day | DAY-1, RECORD-1, RECORD-3, RECORD-4
+
+.11+| record-editing
+| Dedicated view for a record | RECORD-1, RECORD-11
+| Add a record | RECORD-3, RECORD-4, RECORD-5
+| Change a record | RECORD-1, RECORD-5, RECORD-6
+| Delete a record | RECORD-12, RECORD-13
+| Valid times | RECORD-7
+| Times on days with a clock change | RECORD-7, RECORD-8
+| A saved record replaces what it overlaps | RECORD-9
+| Show effects on other records before saving | RECORD-9, RECORD-10
+| Overlaps with several activities | DAY-12, RECORD-9
+| Correct the running activity | RECORD-2
+| Insert a record into the running activity | RECORD-9
+
+.11+| time-tracking
+| Start and stop an activity | TRACK-1, TRACK-2
+| One activity at a time by default | TRACK-2, TRACK-4, SETTINGS-1
+| Several activities at a time | TRACK-3, SETTINGS-2
+| Undo a selection | DAY-14, TRACK-4, TRACK-5
+| Undo time setting | SETTINGS-1
+| A selection takes effect when it is made | DAY-14, TRACK-4
+| Selecting again within the undo time | TRACK-4
+| Double taps are harmless | TRACK-4, TRACK-5
+| Undo with several activities | TRACK-3, TRACK-4
+| Other actions end the undo time | RECORD-1, RECORD-2, ACTIVITY-7
+| Clock set back | DAY-3
+|===
+
+These requirements of `time-tracking` have nothing of their own to show: "Times are kept to the minute", "Durations are
+elapsed time", "Tracking survives interruptions" and "Tracking works offline".
