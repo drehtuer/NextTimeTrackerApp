@@ -7,6 +7,9 @@ naming:
     ignoreAnnotated: ["Composable"]
 
 style:
+  MagicNumber:
+    # The name of the enum entry says what the number is.
+    ignoreEnums: true
   ReturnCount:
     # Guard clauses ("check, return early, carry on") are not what this rule is after.
     excludeGuardClauses: true
