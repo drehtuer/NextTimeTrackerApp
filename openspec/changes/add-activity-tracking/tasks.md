@@ -28,7 +28,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 - [x] 4.1 Implement checking entered times, including local times that occur twice or do not exist; verify with unit tests of the matching `record-editing` scenarios
 - [x] 4.2 Implement the plan for adding, changing and deleting a record, for one and for several activities at a time (design D8); verify with unit tests of the scenarios and with a randomised test that records never overlap afterwards while one activity is tracked at a time
-- [ ] 4.3 Implement the plan for the running activity: changed start, given end, split, covered beginning and deletion; verify with unit tests of each case
+- [x] 4.3 Implement the plan for the running activity: changed start, given end, split, covered beginning and deletion; verify with unit tests of each case
 
 ## 5. Storage (`:data`)
 

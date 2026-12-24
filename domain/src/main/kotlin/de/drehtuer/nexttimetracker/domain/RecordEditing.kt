@@ -37,7 +37,7 @@ private suspend fun TrackerReader.planFor(edit: RecordEdit, now: Moment): PlanRe
     val activity = activities().find { it.id == edit.activityId }
     // A record can keep an archived activity, but not get one.
     val allowed = activity != null && (!activity.archived || activity.id == before?.activityId)
-    val times = checkTimes(edit.start, edit.end, isRunning = false, now)
+    val times = checkTimes(edit.start, edit.end, isRunning = before?.running == true, now)
     val problems = setOfNotNull(EditProblem.ACTIVITY_MISSING.takeUnless { allowed }) +
         (times as? CheckedTimes.Invalid)?.problems.orEmpty()
     return if (activity != null && times is CheckedTimes.Valid && problems.isEmpty()) {
@@ -48,8 +48,8 @@ private suspend fun TrackerReader.planFor(edit: RecordEdit, now: Moment): PlanRe
             end = times.end,
             zone = before?.zone ?: now.zone,
         )
-        val others = records(MinuteRange(saved.start, times.end ?: now.minute))
-        PlanResult.Planned(planSave(before, saved, others, settings().severalActivities))
+        val others = records(MinuteRange(saved.start, saved.end ?: now.minute)) + runningRecords()
+        PlanResult.Planned(planSave(before, saved, others.distinct(), settings().severalActivities, now.minute))
     } else {
         PlanResult.Invalid(problems)
     }
