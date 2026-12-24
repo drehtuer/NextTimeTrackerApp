@@ -29,6 +29,11 @@ import androidx.compose.ui.unit.dp
 import de.drehtuer.nexttimetracker.R
 import de.drehtuer.nexttimetracker.domain.Clock
 
+/** The bar for a [ScreenFrame], or null if there is nothing to undo. */
+fun undoBarFor(shown: Shown, services: ScreenServices): (@Composable () -> Unit)? = shown.undo?.let { offer ->
+    { UndoBar(offer, services.clock, onUndo = { services.launch { services.tracking.undo() } }) }
+}
+
 /** Shown for as long as there is an [offer]. The time that is left is only drawn if animations are turned on. */
 @Composable
 fun UndoBar(

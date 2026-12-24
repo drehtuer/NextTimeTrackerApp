@@ -37,7 +37,7 @@ import de.drehtuer.nexttimetracker.ui.ScreenFrame
 import de.drehtuer.nexttimetracker.ui.ScreenServices
 import de.drehtuer.nexttimetracker.ui.TextAction
 import de.drehtuer.nexttimetracker.ui.TitleBar
-import de.drehtuer.nexttimetracker.ui.UndoBar
+import de.drehtuer.nexttimetracker.ui.undoBarFor
 
 /** Starts, switches and stops activities. */
 @Composable
@@ -52,9 +52,7 @@ fun TrackScreen(services: ScreenServices, send: (NavigationEvent) -> Unit) {
                 if (rows.isNotEmpty()) TextAction("New", create, icon = R.drawable.ic_add, spoken = "New activity")
             }
         },
-        undo = shown.undo?.let { offer ->
-            { UndoBar(offer, services.clock, onUndo = { services.launch { services.tracking.undo() } }) }
-        },
+        undo = undoBarFor(shown, services),
     ) {
         when {
             shown.snapshot.activities.isEmpty() -> NoActivitiesYet(create)

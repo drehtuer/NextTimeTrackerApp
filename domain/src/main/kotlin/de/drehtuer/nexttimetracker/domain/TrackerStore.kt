@@ -41,6 +41,9 @@ interface TrackerReader {
 
     suspend fun hasRecords(activityId: Long): Boolean
 
+    /** Like [hasRecords], but without running ones. */
+    suspend fun hasFinishedRecords(activityId: Long): Boolean
+
     suspend fun settings(): Settings
 
     suspend fun pendingSelection(): PendingSelection?

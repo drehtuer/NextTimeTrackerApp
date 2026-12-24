@@ -38,6 +38,9 @@ internal interface RecordDao {
     @Query("SELECT EXISTS (SELECT 1 FROM record WHERE activity_id = :activityId)")
     suspend fun existsFor(activityId: Long): Boolean
 
+    @Query("SELECT EXISTS (SELECT 1 FROM record WHERE activity_id = :activityId AND end_minute IS NOT NULL)")
+    suspend fun finishedExistsFor(activityId: Long): Boolean
+
     @Query("SELECT MIN(start_minute) FROM record")
     suspend fun firstStart(): Long?
 
