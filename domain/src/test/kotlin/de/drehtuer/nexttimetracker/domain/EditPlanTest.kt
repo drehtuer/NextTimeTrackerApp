@@ -10,7 +10,7 @@ class EditPlanTest {
         TimeRecord(id, activity, Minute(from), to?.let(::Minute), LONDON)
 
     private fun plan(saved: TimeRecord, vararg others: TimeRecord, several: Boolean = false) =
-        planSave(null, saved, others.toList(), several)
+        planSave(null, saved, others.toList(), several, NOW)
 
     @Test
     fun `records that only touch the saved one are left alone`() {
@@ -64,7 +64,7 @@ class EditPlanTest {
         val before = record(1, WORK, 0, 100)
         val saved = before.copy(end = Minute(50))
 
-        val plan = planSave(before, saved, listOf(before), severalActivities = false)
+        val plan = planSave(before, saved, listOf(before), severalActivities = false, NOW)
 
         assertEquals(EditPlan(before, saved, emptyList()), plan)
         assertEquals(RecordChanges(update = listOf(saved)), plan.changes)
@@ -89,7 +89,7 @@ class EditPlanTest {
             val from = random.nextLong(900)
             val saved = record(before?.id ?: NOT_STORED, LUNCH, from, from + random.nextLong(1, 400))
 
-            val plan = planSave(before, saved, records, severalActivities = false)
+            val plan = planSave(before, saved, records, severalActivities = false, NOW)
             val result = applied(records, plan)
 
             for ((earlier, later) in result.sortedBy { it.start }.zipWithNext()) {
@@ -130,5 +130,6 @@ class EditPlanTest {
         const val LUNCH = 2L
         const val SEED = 42
         const val RUNS = 2_000
+        val NOW = Minute(10_000)
     }
 }
