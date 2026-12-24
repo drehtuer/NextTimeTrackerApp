@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 30
     # The shared build container, the same image as .devcontainer/devcontainer.json.
     container:
-      image: ghcr.io/drehtuer/android:latest@sha256:5be6a9aeba4483b79456083e64455f6bb4dada7f39b7cf7c92896f9fbe319ec8
+      image: ghcr.io/drehtuer/android:latest@sha256:9a5a940a7b60679391d4c833283f01852fece4e5e5c34e77c7cad39ff8202946
     env:
       # Java takes its home directory from the user database (/home/builder), not from $HOME (/github/home), so
       # Gradle's home is named here, where setup-gradle caches it too.
