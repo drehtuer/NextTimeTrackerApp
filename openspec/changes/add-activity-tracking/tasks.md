@@ -33,7 +33,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 ## 5. Storage (`:data`)
 
 - [x] 5.1 Create the Room database with the tables, indices and foreign keys from design D3 and exported schemas; verify with Robolectric tests that duplicate names and deleting an activity with records are rejected
-- [ ] 5.2 Implement `RoomTrackerStore` (design D9); verify with Robolectric tests that a failure in the middle of a transaction changes nothing, and that no snapshot during a commit lacks the selection or contains it twice
+- [x] 5.2 Implement `RoomTrackerStore` (design D9); verify with Robolectric tests that a failure in the middle of a transaction changes nothing, and that no snapshot during a commit lacks the selection or contains it twice
 - [ ] 5.3 Add `UndoTimer` in `:app`, which commits when the undo time is over and at app start, and commit before the actions that end the undo time (design D4); verify with a test that reopens the database after the undo time and finds the start time of the selection, and with a test that renaming an activity leaves the selection pending
 - [ ] 5.4 Write an edit plan in one transaction, and refuse it if the records changed since it was shown; verify with Robolectric tests of both cases
 
