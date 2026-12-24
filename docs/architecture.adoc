@@ -191,6 +191,8 @@ current screen, and closing a screen or going back removes it. That is how `Acti
 * The stack changes only through one pure function of stack and event, without Compose types. A test runs every event on
 every possible stack, and checks that every screen can be reached and left.
 * An event that is not drawn for the current screen is ignored. A quick double tap therefore cannot open a screen twice.
+* `AppScreens` shows the current screen. A screen keeps its state, such as how far it is scrolled, until it is closed. The
+next one at its place starts afresh, so a form never shows what was entered in an earlier one.
 * Back on `Day` leaves the app. The stack is kept in the saved state of the activity, so if Android ends the app in the
 background, it returns to the same screen. A fresh start begins at `Day` with today.
 * `Day` holds "today" as such and not as a date, so it follows midnight, also while the app is in the background. A date

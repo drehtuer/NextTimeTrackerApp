@@ -47,10 +47,14 @@ import de.drehtuer.nexttimetracker.ui.SideOrBelow
 import de.drehtuer.nexttimetracker.ui.UntrackedSymbol
 import de.drehtuer.nexttimetracker.ui.dashedBorder
 
-/** Today opens at its end, every other day at its start. */
+/**
+ * Every day opens at its start, but today at its end, and there again when an entry is added at the end. Otherwise it
+ * stays where the user has scrolled to, also after the screen of an entry is closed.
+ */
 @Composable
 fun EntryList(day: DayModel, entries: List<EntryRow>, send: (NavigationEvent) -> Unit) {
-    key(day.date) {
+    val latest = entries.lastOrNull()?.start.takeIf { day.isToday }
+    key(day.date, latest) {
         LazyColumn(
             state = rememberLazyListState(if (day.isToday) entries.lastIndex.coerceAtLeast(0) else 0),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
