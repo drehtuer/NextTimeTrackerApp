@@ -26,6 +26,7 @@ data class EnteredTime(val dateTime: LocalDateTime, val occurrence: Occurrence? 
     }
 }
 
+/** Why what the user entered for a record cannot be saved. */
 enum class EditProblem {
     START_DOES_NOT_EXIST,
     START_OCCURS_TWICE,
@@ -37,6 +38,9 @@ enum class EditProblem {
 
     /** Only a record that is running already can be saved without an end. */
     END_MISSING,
+
+    /** None is chosen, or one that cannot be chosen. */
+    ACTIVITY_MISSING,
 }
 
 sealed interface CheckedTimes {
