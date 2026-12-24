@@ -187,3 +187,40 @@ Tracking and all data of this app SHALL be available without a network connectio
 #### Scenario: Flight mode
 - **WHEN** the phone is in flight mode
 - **THEN** activities can be started, switched, stopped and viewed as usual
+
+### Requirement: Track screen
+The view "Track" SHALL list all activities that are not archived, and "New", spoken as "New activity", SHALL create one. A running activity SHALL show "Running since {time} · {duration}" and "Stop". The whole row SHALL start or stop its activity, spoken as "Start {name}" or "Stop {name}, running since {time}".
+
+#### Scenario: Running activity
+- **WHEN** "Work" is running since 12:30 and it is 13:10
+- **THEN** its row shows "Work", "Running since 12:30 · 40 min" and "Stop"
+
+#### Scenario: No activities yet
+- **WHEN** there is no activity at all
+- **THEN** the view shows "No activities yet", "Create what you want to track, such as Work, Lunch or Sleep." and "Create activity"
+
+#### Scenario: All activities archived
+- **WHEN** every activity is archived
+- **THEN** the view shows "All activities are archived", "Create a new one, or restore one under Activities." and "Create activity"
+
+### Requirement: Wording of undo
+While a selection can be undone, every screen except the record form SHALL show "Started {name}", "Switched to {name}" or "Stopped {name}" with "Undo". A screen reader SHALL announce it when it appears.
+
+#### Scenario: Switch
+- **WHEN** "Work" is running and the user selects "Lunch"
+- **THEN** the app shows "Switched to Lunch" and "Undo"
+
+#### Scenario: Other screen within the undo time
+- **WHEN** the user selects "Lunch" and goes back to the day view within the undo time
+- **THEN** the day view shows "Switched to Lunch" and "Undo"
+
+### Requirement: Wording of the settings
+The view "Settings" SHALL have the switch "Several activities at a time" under "Tracking", and the choices "Off", "3 seconds", "5 seconds" and "10 seconds" under "Time to undo", with the text "How long you can undo after you start, switch or stop an activity."
+
+#### Scenario: Several activities off
+- **WHEN** the switch is off
+- **THEN** below it is "Starting an activity stops the one that is running."
+
+#### Scenario: Several activities on
+- **WHEN** the switch is on
+- **THEN** below it is "If you turn this off while several are running, only the one you started last keeps running."

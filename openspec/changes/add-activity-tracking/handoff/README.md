@@ -185,7 +185,7 @@ Every touch target is at least 48 dp. Heights are minimums; with a larger font e
 
 ## Wording
 
-`<…>` stands for a value. Durations are written "3 h", "45 min", "1 h 15 min" and "0 min", as the code does already. The repeated hour is written "02:30 summer time" and "02:30 standard time".
+`{…}` stands for a value. Durations are written "3 h", "45 min", "1 h 15 min" and "0 min", as the code does already. The repeated hour is written "02:30 summer time" and "02:30 standard time".
 
 | Where | Text |
 | --- | --- |
@@ -193,27 +193,27 @@ Every touch target is at least 48 dp. Heights are minimums; with a larger font e
 | Day, midnight | "Began the day before", "Continues the next day" |
 | Day, no activity | "No activities yet" / "Create what you want to track, such as Work, Lunch or Sleep." / "Create activity" |
 | Day, no record | "Nothing tracked yet" / "Start an activity, or add a record for something you did earlier." |
-| Day, before the first record | "Before your first record" / "You started tracking on <date>." |
-| Bar for what is running | "since <time> · <duration>", "<name> and <number> more", "Nothing is running", "Switch", "Start", "Track" |
+| Day, before the first record | "Before your first record" / "You started tracking on {date}." |
+| Bar for what is running | "since {time} · {duration}", "{name} and {number} more", "Nothing is running", "Switch", "Start", "Track" |
 | Date picker | "Choose a day", "Today", "Cancel", "Show day" |
-| Undo | "Started <name>", "Switched to <name>", "Stopped <name>", "Undo" |
-| Track | "Track", "New", "Running since <time> · <duration>", "Stop" |
+| Undo | "Started {name}", "Switched to {name}", "Stopped {name}", "Undo" |
+| Track | "Track", "New", "Running since {time} · {duration}", "Stop" |
 | Track, all archived | "All activities are archived" / "Create a new one, or restore one under Activities." / "Create activity" |
-| Record form | "New record", "Edit record", "Activity", "Start date", "Start time", "End date", "End time", "End", "Still running", "Set an end", "Duration", "<duration> so far", "Choose", "Save", "Delete" |
+| Record form | "New record", "Edit record", "Activity", "Start date", "Start time", "End date", "End time", "End", "Still running", "Set an end", "Duration", "{duration} so far", "Choose", "Save", "Delete" |
 | Record form, choices | "Choose an activity", "Archived", "Start date", "End date", "Set date", "Start time", "End time", "Hour", "Minute", "Set time", "Cancel" |
-| Time that occurs twice | "The clocks go back, so <time> occurs twice." / "<time> summer time" / "<time> standard time" |
-| Effects | "Change other records?" / "Saving also changes these records. This cannot be undone." / "Now <times>" / "Removed" / "Cancel" / "Save" |
+| Time that occurs twice | "The clocks go back, so {time} occurs twice." / "{time} summer time" / "{time} standard time" |
+| Effects | "Change other records?" / "Saving also changes these records. This cannot be undone." / "Now {times}" / "Removed" / "Cancel" / "Save" |
 | Effects have changed | "Your records have changed in the meantime. Saving now does this:" |
 | Discard | "Discard changes?" / "What you changed in this record is lost." / "Keep editing" / "Discard" |
-| Delete a record | "Delete this record?" / "<name>, <times>, is removed from the day. This cannot be undone." / "Cancel" / "Delete" |
-| Delete the running record | "Delete this record?" / "<name> has been running since <time>. Deleting the record also stops it. This cannot be undone." |
+| Delete a record | "Delete this record?" / "{name}, {times}, is removed from the day. This cannot be undone." / "Cancel" / "Delete" |
+| Delete the running record | "Delete this record?" / "{name} has been running since {time}. Deleting the record also stops it. This cannot be undone." |
 | Record is gone | "This record is gone" / "It was deleted or replaced in the meantime." / "Back to the day" |
 | Activities | "Activities", "New", "Archived" |
 | Activity form | "New activity", "Edit activity", "Name", "Such as Work", "Colour", "Icon", "Save", "Archive", "Restore", "Delete" |
-| Activity form, in use | "<name> has records, so it can be archived but not deleted." or "<name> is running, so it can be archived but not deleted." |
-| Activity form, archived | "<name> is archived." or "<name> is archived. It has records, so it cannot be deleted." |
-| Delete an activity | "Delete <name>?" / "It has no records. This cannot be undone." / "Cancel" / "Delete" |
-| Activity not deleted | "<name> was not deleted, because it is in use now. You can archive it instead." |
+| Activity form, in use | "{name} has records, so it can be archived but not deleted." or "{name} is running, so it can be archived but not deleted." |
+| Activity form, archived | "{name} is archived." or "{name} is archived. It has records, so it cannot be deleted." |
+| Delete an activity | "Delete {name}?" / "It has no records. This cannot be undone." / "Cancel" / "Delete" |
+| Activity not deleted | "{name} was not deleted, because it is in use now. You can archive it instead." |
 | Activity is gone | "This activity is gone" / "It was deleted in the meantime." / "Back" |
 | Settings | "Settings", "Tracking", "Several activities at a time", "Time to undo", "How long you can undo after you start, switch or stop an activity.", "Off", "3 seconds", "5 seconds", "10 seconds" |
 | Settings, several off | "Starting an activity stops the one that is running." |
@@ -229,8 +229,8 @@ Every touch target is at least 48 dp. Heights are minimums; with a larger font e
 | `END_NOT_AFTER_START` | "The end has to be after the start." |
 | `START_IN_FUTURE` | "The start is in the future." |
 | `END_IN_FUTURE` | "The end is in the future." |
-| `START_DOES_NOT_EXIST`, `END_DOES_NOT_EXIST` | "<time> does not exist on this day. The clocks go from <time> to <time>." |
-| `START_OCCURS_TWICE`, `END_OCCURS_TWICE` | "Choose which <time> you mean." Neither of the two is selected at first. |
+| `START_DOES_NOT_EXIST`, `END_DOES_NOT_EXIST` | "{time} does not exist on this day. The clocks go from {time} to {time}." |
+| `START_OCCURS_TWICE`, `END_OCCURS_TWICE` | "Choose which {time} you mean." Neither of the two is selected at first. |
 | `EMPTY` | "Enter a name." |
 | `TAKEN` | "There is already an activity with this name." |
 | `TAKEN_BY_ARCHIVED` | "An archived activity has this name. You can restore it under Activities." |
@@ -242,11 +242,11 @@ Every touch target is at least 48 dp. Heights are minimums; with a larger font e
 | --- | --- |
 | Back | "Back" |
 | Arrows on Day | "Previous day", "Next day" |
-| Date on Day | "<day>, <date>. Choose a date" |
+| Date on Day | "{day}, {date}. Choose a date" |
 | Symbols on Day | "Activities", "Settings" |
-| Entry | "<name>, <start> to <end>, <duration>", then "running", "began the day before" or "continues the next day" |
-| "Untracked" entry | "Untracked, <start> to <end>, <duration>. Add a record" |
-| Row on Track | "Start <name>" or "Stop <name>, running since <time>" |
+| Entry | "{name}, {start} to {end}, {duration}", then "running", "began the day before" or "continues the next day" |
+| "Untracked" entry | "Untracked, {start} to {end}, {duration}. Add a record" |
+| Row on Track | "Start {name}" or "Stop {name}, running since {time}" |
 | Time buttons | "Start 15 minutes earlier", "End 5 minutes later" and so on |
 | "New" on Track and Activities | "New activity" |
 | "Add" on Day | "Add a record" |
@@ -257,7 +257,7 @@ Symbols next to a name are not read out.
 
 ### Texts without a mock-up
 
-These use the layout of a similar state: "<name> is running, so it can be archived but not deleted." looks like `ACTIVITY-2`, "This activity is gone" like `RECORD-13`, and "Choose which <time> you mean." is an error below the choice of `RECORD-8`, which shows the form after a choice was made.
+These use the layout of a similar state: "{name} is running, so it can be archived but not deleted." looks like `ACTIVITY-2`, "This activity is gone" like `RECORD-13`, and "Choose which {time} you mean." is an error below the choice of `RECORD-8`, which shows the form after a choice was made.
 
 ## App icon
 

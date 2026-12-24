@@ -46,8 +46,8 @@ A day SHALL last from the start of its date to the start of the next date in the
 
 #### Scenario: Record over midnight
 - **WHEN** "Sleep" was tracked from 23:00 to 07:00
-- **THEN** the first day shows 1 hour of "Sleep" and marks that it continues on the next day
-- **AND** the second day shows 7 hours and marks that it began on the previous day
+- **THEN** the first day shows 1 hour of "Sleep" and says "Continues the next day"
+- **AND** the second day shows 7 hours and says "Began the day before"
 
 #### Scenario: Day with a clock change
 - **WHEN** the time zone is Europe/Berlin and the day is 31 October 2027
@@ -82,6 +82,7 @@ Time before the start of the very first record and time after the current minute
 #### Scenario: Day before the first record
 - **WHEN** the user opens a day before the very first record
 - **THEN** the day is shown as empty, without untracked time
+- **AND** it says "Before your first record" and "You started tracking on Mon, 1 March.", with the date of that record
 
 ### Requirement: Totals of the day
 The app SHALL show the total time of each activity on the day and the total untracked time, longest first and untracked time last.
@@ -116,3 +117,73 @@ Selecting a record in the day view SHALL open it for editing, and selecting untr
 #### Scenario: Record over midnight
 - **WHEN** the user selects a record that began on the previous day
 - **THEN** the view shows the whole record with its real start and end, not only the part of this day
+
+### Requirement: Entries and totals
+The day view SHALL switch between "Entries" and "Totals" of the same day. It SHALL start with "Entries". Entries run from the start of the day downwards, and today SHALL open at the end of the list, so that the current entry is visible.
+
+#### Scenario: Switch to the totals
+- **WHEN** the user selects "Totals"
+- **THEN** the totals of the shown day replace its entries
+
+#### Scenario: Long day
+- **WHEN** today has more entries than fit on the screen
+- **THEN** it opens with the latest entry visible
+
+### Requirement: What is running is always shown
+The day view SHALL show at the bottom, on every day, what is running now, and SHALL open tracking from there. This bar SHALL be missing only while there is no activity.
+
+| Running | Text | Button |
+| --- | --- | --- |
+| Nothing | "Nothing is running" | "Start" |
+| One activity | "{name}", "since {time} · {duration}" | "Switch" |
+| Several | "{name} and {number} more" with the one started last, "since {time} · {duration}" | "Track" |
+
+#### Scenario: Past day
+- **WHEN** "Work" is running since 12:30, it is 13:10 and the user looks at yesterday
+- **THEN** the bar shows "Work", "since 12:30 · 40 min" and "Switch"
+
+#### Scenario: Two activities
+- **WHEN** "Travel" is running since 08:00 and "Reading" since 08:30
+- **THEN** the bar shows "Reading and 1 more"
+
+### Requirement: Names of days, times and durations
+The shown day SHALL be called "Today", "Yesterday" or by its weekday, with its date, such as "Mon, 1 March", and with the year if it is not the current one. Times SHALL be shown with 24 hours, such as "09:00", and durations as "3 h", "45 min", "1 h 15 min" or "0 min". A time in an hour that occurs twice SHALL be followed by "summer time" or "standard time", or by its offset, such as "UTC+02:00", if the clocks go back for another reason.
+
+#### Scenario: Two days ago
+- **WHEN** today is Monday, 1 March 2027 and the user looks at 27 February
+- **THEN** the day is called "Saturday", with the date "27 February"
+
+#### Scenario: Another year
+- **WHEN** today is 1 March 2027 and the user looks at 31 December 2026
+- **THEN** the date contains "2026"
+
+#### Scenario: Repeated hour in Europe/Berlin
+- **WHEN** a record ends at 02:30 on 31 October 2027 in Europe/Berlin, before the clocks go back
+- **THEN** its end is shown as "02:30 summer time"
+
+### Requirement: Wording of the day view
+The day view SHALL use "Add" for a record with free times, "Untracked", "Running" next to the name of a running activity, and "now" as its end. Selecting the date SHALL open "Choose a day" with "Today", "Cancel" and "Show day".
+
+#### Scenario: Nothing tracked at all
+- **WHEN** there are activities but no record yet
+- **THEN** today shows "Nothing tracked yet" and "Start an activity, or add a record for something you did earlier."
+
+#### Scenario: Running entry
+- **WHEN** "Work" is running since 12:30 and it is 13:10
+- **THEN** its entry shows "Work", "Running", "12:30 – now" and "40 min"
+
+### Requirement: Spoken labels of the day view
+A screen reader SHALL read each entry as one element, and every symbol without a text SHALL have a label:
+
+| Control | Label |
+| --- | --- |
+| Arrows | "Previous day", "Next day" |
+| Date | "{day}, {date}. Choose a date" |
+| Symbols | "Activities", "Settings" |
+| "Add" | "Add a record" |
+| Entry | "{name}, {start} to {end}, {duration}", then "running", "began the day before" or "continues the next day" |
+| "Untracked" entry | "Untracked, {start} to {end}, {duration}. Add a record" |
+
+#### Scenario: Entry read aloud
+- **WHEN** the screen reader reaches "Lunch" from 12:00 to 12:30
+- **THEN** it reads "Lunch, 12:00 to 12:30, 30 min"
