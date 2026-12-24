@@ -50,6 +50,12 @@ fun timeText(minute: Minute, zone: ZoneId): String {
     return listOfNotNull(CLOCK_TIME.format(time), mark).joinToString(" ")
 }
 
+/** What the user entered, such as "09:00", or "02:30 summer time" if it occurs twice and one of them is chosen. */
+fun timeText(entered: EnteredTime, zone: ZoneId): String {
+    val mark = entered.offsetIn(zone)?.let { repeatedHourText(entered.dateTime, it, zone) }
+    return listOfNotNull(CLOCK_TIME.format(entered.dateTime), mark).joinToString(" ")
+}
+
 /** Which of the two occurrences of [time] has [offset], or null if it only occurs once. */
 fun repeatedHourText(time: LocalDateTime, offset: ZoneOffset, zone: ZoneId): String? {
     val offsets = zone.rules.getValidOffsets(time)

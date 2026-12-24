@@ -12,6 +12,7 @@ import de.drehtuer.nexttimetracker.domain.BERLIN
 import de.drehtuer.nexttimetracker.domain.MinuteRange
 import de.drehtuer.nexttimetracker.domain.NOT_STORED
 import de.drehtuer.nexttimetracker.domain.RecordTarget
+import de.drehtuer.nexttimetracker.domain.TestTracker
 import de.drehtuer.nexttimetracker.domain.TimeRecord
 import de.drehtuer.nexttimetracker.domain.minute
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent
@@ -151,7 +152,7 @@ class DayScreenTest {
             listOf(
                 NavigationEvent.OpenActivities,
                 NavigationEvent.OpenSettings,
-                NavigationEvent.OpenRecord(RecordTarget.New),
+                NavigationEvent.OpenRecord(RecordTarget.New, date = LocalDate.parse(TestTracker.DATE)),
                 NavigationEvent.OpenTrack,
             ),
             screen.sent,

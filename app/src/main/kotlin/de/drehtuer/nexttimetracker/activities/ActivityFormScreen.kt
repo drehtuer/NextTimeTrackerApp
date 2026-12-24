@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,8 +54,8 @@ import de.drehtuer.nexttimetracker.ui.SectionLabel
 import de.drehtuer.nexttimetracker.ui.Shown
 import de.drehtuer.nexttimetracker.ui.TextAction
 import de.drehtuer.nexttimetracker.ui.TitleBar
+import de.drehtuer.nexttimetracker.ui.rememberActions
 import de.drehtuer.nexttimetracker.ui.undoBarFor
-import kotlinx.coroutines.launch
 
 private val NEW_ACTIVITY = ActivityInput("", ActivityColour.DEFAULT.key, ActivityIcon.DEFAULT.key)
 
@@ -65,28 +64,15 @@ private val NEW_ACTIVITY = ActivityInput("", ActivityColour.DEFAULT.key, Activit
 fun ActivityFormScreen(services: ScreenServices, screen: Screen.ActivityForm, send: (NavigationEvent) -> Unit) {
     val current by remember(services) { services.observe() }.collectAsStateWithLifecycle(null)
     val shown = current ?: return
-    val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-
-    /** One at a time, so that a double tap does not save twice. */
-    fun carryOut(action: suspend () -> NavigationEvent?) {
-        if (busy) return
-        busy = true
-        scope.launch {
-            val event = services.await(action)
-            if (event != null) send(event)
-            busy = false
-        }
-    }
-
+    val actions = rememberActions(services, send)
     val stored = shown.snapshot.activities.find { it.id == screen.activityId }
     var wasStored by remember { mutableStateOf(stored) }
     if (stored != null) wasStored = stored
-    if (screen.activityId != null && stored == null && !busy) {
+    if (screen.activityId != null && stored == null && !actions.isBusy) {
         GoneScreen(onBack = { send(NavigationEvent.Back()) })
     } else {
         // While the activity is being deleted, the form stays as it was.
-        ActivityForm(services, shown, screen, wasStored, ::carryOut, send)
+        ActivityForm(services, shown, screen, wasStored, actions::carryOut, send)
     }
 }
 

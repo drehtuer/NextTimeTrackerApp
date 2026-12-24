@@ -76,6 +76,8 @@ class RecordEditingTest {
             editing.plan(noActivity),
         )
         assertEquals(PlanResult.Invalid(setOf(EditProblem.END_MISSING)), editing.plan(noEnd))
+        val nothing = setOf(EditProblem.ACTIVITY_MISSING, EditProblem.START_MISSING, EditProblem.END_MISSING)
+        assertEquals(PlanResult.Invalid(nothing), editing.plan(RecordEdit(null, null, null, null)))
         assertEquals(PlanResult.Missing, editing.plan(edit(999, "Work", "12:00", "13:00")))
     }
 

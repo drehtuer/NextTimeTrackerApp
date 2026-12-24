@@ -2,6 +2,7 @@ package de.drehtuer.nexttimetracker.domain
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.test.assertEquals
 import org.junit.jupiter.api.Test
@@ -73,5 +74,15 @@ class TimeTextsTest {
         val newYear = LocalDate.parse("2027-01-01")
         assertEquals("Yesterday", dayName(newYear.minusDays(1), newYear))
         assertEquals("Thu, 31 December 2026", dayDate(newYear.minusDays(1), newYear))
+    }
+
+    @Test
+    fun `an entered time is marked once it is known which one is meant`() {
+        val repeated = EnteredTime(LocalDateTime.parse("2027-10-31T02:30"))
+        assertEquals("02:30", timeText(repeated, BERLIN))
+        assertEquals("02:30 summer time", timeText(repeated.copy(occurrence = Occurrence.FIRST), BERLIN))
+        assertEquals("02:30 standard time", timeText(repeated.copy(occurrence = Occurrence.SECOND), BERLIN))
+        assertEquals("09:05", timeText(EnteredTime(LocalDateTime.parse("2027-03-01T09:05")), BERLIN))
+        assertEquals("02:30", timeText(EnteredTime(LocalDateTime.parse("2027-03-28T02:30")), BERLIN))
     }
 }

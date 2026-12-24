@@ -28,6 +28,7 @@ import org.junit.Test
 class TransitionsTest {
     private val new = OpenRecord(RecordTarget.New)
     private val newForGap = OpenRecord(RecordTarget.New, TIMES)
+    private val newOnDate = OpenRecord(RecordTarget.New, date = DATE)
     private val stored = OpenRecord(RecordTarget.Stored(5))
     private val running = OpenRecord(RecordTarget.RunningOf(7))
     private val back = Back(unsaved = false)
@@ -43,6 +44,7 @@ class TransitionsTest {
             ChooseDate(DATE) to listOf(Day(DATE)),
             new to listOf(screen, RecordForm(RecordTarget.New)),
             newForGap to listOf(screen, RecordForm(RecordTarget.New, TIMES)),
+            newOnDate to listOf(screen, RecordForm(RecordTarget.New, date = DATE)),
             stored to listOf(screen, RecordForm(RecordTarget.Stored(5))),
             running to listOf(screen, RecordForm(RecordTarget.RunningOf(7))),
             OpenTrack to listOf(screen, Track),

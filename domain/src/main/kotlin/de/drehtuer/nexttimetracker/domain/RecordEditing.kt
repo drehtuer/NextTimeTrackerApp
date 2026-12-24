@@ -6,8 +6,9 @@ data class RecordEdit(
     val recordId: Long?,
     /** Null if the user has not chosen one yet. */
     val activityId: Long?,
-    val start: EnteredTime,
-    /** Null if the record keeps running. */
+    /** Null if the user has not chosen one yet. */
+    val start: EnteredTime?,
+    /** Null if the record keeps running, or if the user has not chosen one yet. */
     val end: EnteredTime?,
 )
 
