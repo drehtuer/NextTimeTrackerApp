@@ -52,7 +52,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 - [x] 7.5 Implement the day view with day selection, untracked time and totals; verify with Compose tests of the start of the app, the first start without activities, a past day, today, an empty day and midnight passing
 - [x] 7.6 Implement the view for a record, opened from a record, from untracked time and for a new record; verify with Compose tests of saving, every invalid time, confirming and cancelling effects on other records, deleting, and leaving without saving
 - [x] 7.7 Implement the settings screen and connect all screens to `Navigation`; verify with Compose tests that settings take effect and survive a restart
-- [ ] 7.8 Verify with Compose tests that every screen works at 200 % font size and that touch targets are at least 48 dp
+- [x] 7.8 Verify with Compose tests that every screen works at 200 % font size and that touch targets are at least 48 dp
 
 ## 8. Checks on the phone
 
