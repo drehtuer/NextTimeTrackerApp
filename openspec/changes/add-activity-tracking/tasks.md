@@ -15,7 +15,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 - [x] 2.2 Implement applying a pending selection to the records, including dropping records shorter than a minute; verify with unit tests of start, stop and switch from the `time-tracking` spec
 - [x] 2.3 Implement selecting, undoing and committing; verify with a test for every combination of state, event and condition in the transition table of `docs/architecture.adoc`, that every state can be reached and left, and that an expired selection is committed before the next one
 - [x] 2.4 Implement the settings for several activities and undo time, including turning the first off while several are running, also when they started in the same minute; verify with unit tests of the matching scenarios
-- [ ] 2.5 Verify durations with unit tests of every scenario under "Durations are elapsed time", with explicit time zones
+- [x] 2.5 Verify durations with unit tests of every scenario under "Durations are elapsed time", with explicit time zones
 - [ ] 2.6 Implement creating, editing, archiving, restoring and deleting activities with the name rules; verify with unit tests of every scenario in the `activities` spec
 
 ## 3. Day view rules (`:domain`)
