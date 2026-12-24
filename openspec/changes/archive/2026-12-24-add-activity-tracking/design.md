@@ -163,6 +163,19 @@ The lasting description is in `docs/architecture.adoc`, a new document. The impl
 - "Screens and navigation": the screens, every transition between them, and the dialogs inside the forms.
 - "Interfaces between the modules": guarantees of `TrackerStore`, `Clock` and `RecordEditing`.
 
+### Settled after the implementation
+
+Comparing the document with the code showed differences. In each case the owner decided to keep the code and to complete the document:
+
+- `ScreenServices` stands between the screens and the use cases. It hides `TrackerStore`, so the rule that screens change data only through the use cases no longer depends on review, and it finishes what the user decided when the screen is left.
+- `RecordEditor` holds the state of the record form, so that what follows from saving, confirming and deleting is tested without a screen. `RecordForm` is also opened with a date, so that a new record starts on the day that is shown.
+- `AppScreens` keeps the state of a screen until it is closed, so that the day view keeps its place, but a form never shows earlier input.
+- `ScreenServices` and `UndoTimer` observe `TrackerStore`, because both have to notice changes. Snapshots always contain the running records, because most screens show them without needing any others.
+- `Clock` emits at once when it is collected, because a screen would otherwise stay empty until the next minute.
+- A record or activity can be gone while its form is open, as the specs describe. This is a result, not another state of the navigation.
+- The keys for colours and icons (D3) are part of the stored data and must not be renamed.
+- Copying the data directly to a new phone is allowed. It does not pass through a cloud (D10), and until there is a backup it is the only way to take the data along.
+
 ## Input for the Nextcloud change
 
 Not part of this change, which has no network. It is a requirement of the project owner for the later change that adds the Nextcloud login, and moves to `docs/architecture.adoc` with it.

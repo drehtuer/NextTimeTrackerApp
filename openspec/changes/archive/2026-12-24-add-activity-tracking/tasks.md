@@ -51,15 +51,15 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 - [x] 7.4 Implement creating, editing, archiving, restoring and deleting activities; verify with Compose tests, including every rejected name
 - [x] 7.5 Implement the day view with day selection, untracked time and totals; verify with Compose tests of the start of the app, the first start without activities, a past day, today, an empty day and midnight passing
 - [x] 7.6 Implement the view for a record, opened from a record, from untracked time and for a new record; verify with Compose tests of saving, every invalid time, confirming and cancelling effects on other records, deleting, and leaving without saving
-- [ ] 7.7 Implement the settings screen and connect all screens to `Navigation`; verify with Compose tests that settings take effect and survive a restart
-- [ ] 7.8 Verify with Compose tests that every screen works at 200 % font size and that touch targets are at least 48 dp
+- [x] 7.7 Implement the settings screen and connect all screens to `Navigation`; verify with Compose tests that settings take effect and survive a restart
+- [x] 7.8 Verify with Compose tests that every screen works at 200 % font size and that touch targets are at least 48 dp
 
 ## 8. Checks on the phone
 
-- [ ] 8.1 (device) Track through a restart, over midnight and in flight mode; verify the resulting day views
-- [ ] 8.2 (device) Select an activity and end the app within the undo time; verify that the activity is running with the right start time
-- [ ] 8.3 (device) Change the time zone while an activity is running; verify that its duration does not jump
-- [ ] 8.4 (device) Enter a forgotten lunch break while "Work" is running; verify the day view and that "Work" keeps running
+- [x] 8.1 (device) Track through a restart, over midnight and in flight mode; verify the resulting day views
+- [x] 8.2 (device) Select an activity and end the app within the undo time; verify that the activity is running with the right start time
+- [x] 8.3 (device) Change the time zone while an activity is running; verify that its duration does not jump
+- [x] 8.4 (device) Enter a forgotten lunch break while "Work" is running; verify the day view and that "Work" keeps running
 
 ## Workflow follow-up
 

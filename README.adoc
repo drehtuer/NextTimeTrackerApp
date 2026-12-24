@@ -2,9 +2,9 @@
 
 A time tracking app for Android: select what you are doing, and see where the day went.
 
-*Status:* in development. The first change,
-link:openspec/changes/add-activity-tracking/proposal.md[add-activity-tracking], builds the foundation; its
-link:openspec/changes/add-activity-tracking/tasks.md[tasks] show the progress.
+*Status:* in development. Tracking, correcting records and the day view work; the first change,
+link:openspec/changes/archive/2026-12-24-add-activity-tracking/proposal.md[add-activity-tracking], is complete. What
+the app does is specified in link:openspec/specs/[openspec/specs/].
 
 == Goals
 
@@ -66,7 +66,7 @@ GRADLE_USER_HOME=$(mktemp -d) ./gradlew --write-verification-metadata sha256 --n
 == Documentation
 
 * xref:docs/architecture.adoc[Architecture]: how the app is built
-* xref:docs/design-handover.adoc[Design handover]: the screens and states that need a design
+* xref:docs/design-handover.adoc[Design handover]: what the visual design was made from
 * link:openspec/[OpenSpec]: what the app does, and the changes in progress
 * link:SECURITY.md[Security policy]
 * xref:.claude/CLAUDE.adoc[Project rules]

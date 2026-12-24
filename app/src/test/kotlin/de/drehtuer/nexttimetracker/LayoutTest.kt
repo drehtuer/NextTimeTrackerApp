@@ -1,0 +1,249 @@
+package de.drehtuer.nexttimetracker
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import de.drehtuer.nexttimetracker.activities.ActivityFormScreen
+import de.drehtuer.nexttimetracker.activities.ActivityListScreen
+import de.drehtuer.nexttimetracker.day.DayScreen
+import de.drehtuer.nexttimetracker.domain.BERLIN
+import de.drehtuer.nexttimetracker.domain.NOT_STORED
+import de.drehtuer.nexttimetracker.domain.RecordTarget
+import de.drehtuer.nexttimetracker.domain.Settings
+import de.drehtuer.nexttimetracker.domain.TestTracker
+import de.drehtuer.nexttimetracker.domain.TimeRecord
+import de.drehtuer.nexttimetracker.domain.minute
+import de.drehtuer.nexttimetracker.navigation.ActivityFormState
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent
+import de.drehtuer.nexttimetracker.navigation.RecordFormState
+import de.drehtuer.nexttimetracker.navigation.Screen
+import de.drehtuer.nexttimetracker.record.RecordFormScreen
+import de.drehtuer.nexttimetracker.settings.SettingsScreen
+import de.drehtuer.nexttimetracker.track.TrackScreen
+import de.drehtuer.nexttimetracker.ui.ScreenServices
+import de.drehtuer.nexttimetracker.ui.TestScreen
+import java.time.LocalDate
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+private const val LONG_NAME = "Preparing the presentation for the annual meeting of the allotment association"
+
+/** What the user sees in one test: a screen with the usual data, after some clicks. */
+class Sight(
+    private val name: String,
+    val prepare: suspend TestTracker.() -> Unit = { usualDay() },
+    val then: TestScreen.() -> Unit = {},
+    val content: @Composable TestTracker.(ScreenServices, (NavigationEvent) -> Unit) -> Unit,
+) {
+    override fun toString() = name
+}
+
+private suspend fun TestTracker.record(name: String, start: String, end: String?) = store.transaction {
+    insertRecord(TimeRecord(NOT_STORED, id(name), minute(start), end?.let(::minute), BERLIN))
+}
+
+/** With a long name, a record over midnight, untracked time and a selection that can be undone. */
+private suspend fun TestTracker.usualDay() {
+    addActivities("Garden", "Lunch", "Sleep", LONG_NAME)
+    record("Sleep", "2027-02-28T23:15", "2027-03-01T07:25")
+    record(LONG_NAME, "2027-03-01T08:30", "2027-03-01T12:15")
+    select("Lunch", "13:10:00")
+}
+
+/** The day on which the clocks go back. */
+private suspend fun TestTracker.repeatedHour() {
+    clock.setTo("2027-10-31T12:00")
+    addActivities("Sleep")
+    record("Sleep", "2027-10-31T02:30", "2027-10-31T11:45")
+}
+
+private fun TestTracker.recordOf(name: String) =
+    RecordTarget.Stored(store.records.first { it.activityId == id(name) }.id)
+
+private val YESTERDAY = LocalDate.parse("2027-02-28")
+
+private val DAYS = listOf(
+    Sight("today") { services, send -> DayScreen(services, Screen.Day(), send) },
+    Sight("yesterday") { services, send -> DayScreen(services, Screen.Day(YESTERDAY), send) },
+    Sight("totals", then = { text("Totals").performClick() }) { services, send ->
+        DayScreen(services, Screen.Day(), send)
+    },
+    Sight("repeated hour", { repeatedHour() }) { services, send -> DayScreen(services, Screen.Day(), send) },
+    Sight(
+        "two running",
+        {
+            usualDay()
+            settings(Settings(severalActivities = true))
+            waitForUndo()
+            select(LONG_NAME, "13:20:00")
+        },
+    ) { services, send -> DayScreen(services, Screen.Day(), send) },
+    Sight("first start", {}) { services, send -> DayScreen(services, Screen.Day(), send) },
+    Sight("no record", { addActivities("Work") }) { services, send -> DayScreen(services, Screen.Day(), send) },
+    Sight("before the first record") { services, send ->
+        DayScreen(services, Screen.Day(YESTERDAY.minusYears(1)), send)
+    },
+    Sight("calendar", then = { click("Today, Mon, 1 March. Choose a date") }) { services, send ->
+        DayScreen(services, Screen.Day(), send)
+    },
+)
+
+private val ACTIVITIES = listOf(
+    Sight("track") { services, send -> TrackScreen(services, send) },
+    Sight("track nothing", {}) { services, send -> TrackScreen(services, send) },
+    Sight("activities") { services, send -> ActivityListScreen(services, send) },
+    Sight("new activity", then = { click("Save") }) { services, send ->
+        ActivityFormScreen(services, Screen.ActivityForm(), send)
+    },
+    Sight("activity with records") { services, send ->
+        ActivityFormScreen(services, Screen.ActivityForm(id(LONG_NAME)), send)
+    },
+    Sight("unused activity") { services, send ->
+        ActivityFormScreen(services, Screen.ActivityForm(id("Garden")), send)
+    },
+    Sight("delete activity") { services, send ->
+        ActivityFormScreen(services, Screen.ActivityForm(id("Garden"), ActivityFormState.CONFIRM_DELETE), send)
+    },
+    Sight("activity is gone") { services, send -> ActivityFormScreen(services, Screen.ActivityForm(99), send) },
+    Sight("settings") { services, send -> SettingsScreen(services, send) },
+)
+
+private val RECORDS = listOf(
+    Sight("new record", then = { click("Save") }) { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(RecordTarget.New), send)
+    },
+    Sight("record") { services, send -> RecordFormScreen(services, Screen.RecordForm(recordOf(LONG_NAME)), send) },
+    Sight("running record") { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(RecordTarget.RunningOf(id("Lunch"))), send)
+    },
+    Sight("record in the repeated hour", { repeatedHour() }) { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(recordOf("Sleep")), send)
+    },
+    Sight("time dialog", then = { click("Start time: 08:30") }) { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(recordOf(LONG_NAME)), send)
+    },
+    Sight("choose an activity", then = { click("Activity: $LONG_NAME") }) { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(recordOf(LONG_NAME)), send)
+    },
+    Sight("delete record") { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(recordOf(LONG_NAME), state = RecordFormState.CONFIRM_DELETE), send)
+    },
+    Sight("discard changes") { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(RecordTarget.New, state = RecordFormState.CONFIRM_DISCARD), send)
+    },
+    Sight(
+        "effects on other records",
+        {
+            usualDay()
+            record("Garden", "2027-03-01T08:00", "2027-03-01T13:00")
+        },
+    ) { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(recordOf("Garden"), state = RecordFormState.CONFIRM_EFFECTS), send)
+    },
+    Sight("record is gone") { services, send ->
+        RecordFormScreen(services, Screen.RecordForm(RecordTarget.Stored(99)), send)
+    },
+)
+
+/** Measures every screen as it is designed, at the usual and at twice the font size. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class LayoutTest(private val sight: Sight, private val fontScale: Float) {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val screen = TestScreen(compose, "13:10:00")
+
+    /** On a [tall] screen, lists show all their entries. */
+    private fun show(tall: Boolean = false) {
+        if (tall) RuntimeEnvironment.setQualifiers("+h3000dp")
+        RuntimeEnvironment.setFontScale(fontScale)
+        screen.prepare(sight.prepare)
+        screen.show { services, send -> with(sight) { screen.tracker.content(services, send) } }
+        compose.waitForIdle()
+        sight.then(screen)
+        compose.waitForIdle()
+    }
+
+    private fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> =
+        compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes()
+
+    /** What the screen reader or the text of [node] says. */
+    private fun name(node: SemanticsNode): String {
+        val own = node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+            ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
+        return own ?: node.children.joinToString("/", transform = ::name)
+    }
+
+    private fun isInScrollable(node: SemanticsNode) = generateSequence(node.parent) { it.parent }
+        .any { SemanticsActions.ScrollBy in it.config }
+
+    @Test
+    fun `touch targets are at least 48 dp`() {
+        show(tall = true)
+        val small = nodes(hasClickAction()).filter { node ->
+            // The layout, and not the touch bounds, which Compose widens over what is beside them.
+            val size = node.layoutInfo
+            // One pixel less is from rounding, where a width is divided between several targets.
+            minOf(size.width, size.height) < with(size.density) { 48.dp.toPx() } - 1
+        }
+        assertEquals(emptyList(), small.map { "${name(it)}: ${it.layoutInfo.width} x ${it.layoutInfo.height} px" })
+    }
+
+    @Test
+    fun `no text is cut off`() {
+        show(tall = true)
+        val cut = nodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)).filter { node ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val visible = node.boundsInRoot
+            val isNarrowed = !visible.isEmpty && visible.width < node.size.width - 1
+            isNarrowed || layouts.any(::isCut)
+        }
+        // The names of activities may end with "…" after two lines, where the screen reader still says all of it.
+        assertEquals(emptyList(), cut.map(::name).filter { it != LONG_NAME })
+    }
+
+    /** Not `hasVisualOverflow`, which is also set for a text that is narrower than the space it could have. */
+    private fun isCut(layout: TextLayoutResult): Boolean {
+        val lines = 0 until layout.lineCount
+        val text = layout.layoutInput.text.text
+        val isWordBroken = lines.drop(1).map(layout::getLineStart)
+            .any { text[it - 1].isLetterOrDigit() && text[it].isLetterOrDigit() }
+        return layout.didOverflowHeight ||
+            isWordBroken ||
+            lines.any {
+                layout.isLineEllipsized(it) ||
+                    layout.getLineRight(it) - layout.getLineLeft(it) > layout.size.width + 1
+            }
+    }
+
+    @Test
+    fun `everything that does not scroll is on the screen`() {
+        show()
+        val isText = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+        val hidden = nodes(hasClickAction() or isText).filterNot(::isInScrollable).filter { node ->
+            val visible = node.boundsInRoot
+            visible.width < node.size.width - 1 || visible.height < node.size.height - 1
+        }
+        assertEquals(emptyList(), hidden.map(::name))
+    }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
+        fun parameters(): List<Array<Any>> =
+            (DAYS + ACTIVITIES + RECORDS).flatMap { sight -> listOf(arrayOf(sight, 1f), arrayOf(sight, 2f)) }
+    }
+}

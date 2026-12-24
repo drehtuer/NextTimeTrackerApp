@@ -2,8 +2,6 @@
 
 How NextTimeTracker is built. What it does is specified in `openspec/specs/`; this document does not repeat it.
 
-NOTE: Planned in change `add-activity-tracking`, not verified against the code yet.
-
 == Building blocks
 
 [source,mermaid]
@@ -30,7 +28,7 @@ flowchart LR
     UI --> SERV
     UI --> DAY
     SERV --> TRACK & ACT & EDIT & PORTS
-    TIMER --> TRACK
+    TIMER --> TRACK & PORTS
     TRACK & ACT & EDIT --> PORTS
     STORE -. implements .-> PORTS
     CLOCK -. implements .-> PORTS
@@ -45,20 +43,20 @@ It is a plain JVM module, so the build rejects Android types.
 a pure function and reads nothing itself.
 `:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
 the build enforces.
-`:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on `:domain`, and on `:data` only to create the
-store.
-* `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and the
-use cases `Tracking`, `Activities` and `RecordEditing`. It keeps `TrackerStore` to itself, so a screen cannot change data in
-another way. What the user decided is carried out in a scope that lives as long as the app, so leaving a screen does not
-interrupt it.
+`:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on
+`:domain`, and on `:data` only to create the store.
+* `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and
+the use cases `Tracking`, `Activities` and `RecordEditing`. It keeps `TrackerStore` to itself, so a screen cannot change
+data in another way. It also passes on the `Clock`, for the time that is left to undo. What the user decided is carried
+out in a scope that lives as long as the app, so leaving a screen does not interrupt it.
 * What a screen says is worked out by pure functions, such as `trackRows`. The composables only draw it.
 
 == Time
 
-* Starts and ends are whole minutes since the epoch, in UTC. Seconds are cut off when a selection or an entry becomes a
-record, and nowhere else.
-* Local dates and times exist only at the edges: `DayCalculator` divides time into days, and `RecordEditing` converts what
-the user enters. Both are given the time zone.
+* Starts and ends are whole minutes since the epoch, in UTC. Only `Minute.of` cuts off seconds.
+* Local dates and times exist only at the edges: `DayCalculator` divides time into days, `RecordEditing` converts what the
+user enters, and `EnteredTime` and `timeText` turn minutes back into local times to show them. All are given the time
+zone.
 * Each record keeps the time zone it was started in. Nothing reads it yet; it is stored because it cannot be recovered
 later.
 * Code in `:domain` gets the time and the time zone only from `Clock` or as a parameter, never from the system. Nothing but
@@ -75,9 +73,12 @@ well as "one activity at a time", inside the transaction that writes. Setting th
 overlaps, so readers must cope with them.
 * The database enforces unique activity names, and that an activity with records cannot be deleted.
 * When a running record is split, the running part keeps the ID.
+* The colour and icon of an activity are stored as keys into the fixed sets `ActivityColour` and `ActivityIcon` in `:app`.
+A key must never be renamed. One that the app does not know is shown as the default.
 * Untracked time is never stored. `DayCalculator` derives it from the gaps.
 
-The data stays on the phone: the app has no network permission and is excluded from Android's cloud backup.
+The app sends the data nowhere: it has no network permission and is excluded from Android's cloud backup. Copying the data
+directly to a new phone, while that one is set up, is allowed on purpose.
 
 == Selecting and undoing
 
@@ -140,8 +141,8 @@ deleting an activity, and opening, saving or deleting a record. They commit in t
 own work. All other writes, such as renaming an activity or changing the undo time, leave the pending selection alone.
 * Undo on or off is the setting at the time of the new selection. A pending selection keeps the undo time it started with.
 
-The transitions are one pure function in `Tracking`. A test runs every combination of state, event and condition, and
-checks that every state can be reached and left.
+The transitions are one pure function, `transition`, which `Tracking` runs inside a transaction. A test runs every
+combination of state, event and condition, and checks that every state can be reached and left.
 
 The pending selection is stored, so it survives the end of the process. `UndoTimer` commits it when the undo time is over
 and when the app starts. Nothing depends on this being punctual: a commit uses the time of the selection, and `Tracking`
@@ -191,6 +192,8 @@ current screen, and closing a screen or going back removes it. That is how `Acti
 * The stack changes only through one pure function of stack and event, without Compose types. A test runs every event on
 every possible stack, and checks that every screen can be reached and left.
 * An event that is not drawn for the current screen is ignored. A quick double tap therefore cannot open a screen twice.
+* `AppScreens` shows the current screen. A screen keeps its state, such as how far it is scrolled, until it is closed. The
+next one at its place starts afresh, so a form never shows what was entered in an earlier one.
 * Back on `Day` leaves the app. The stack is kept in the saved state of the activity, so if Android ends the app in the
 background, it returns to the same screen. A fresh start begins at `Day` with today.
 * `Day` holds "today" as such and not as a date, so it follows midnight, also while the app is in the background. A date
@@ -218,7 +221,7 @@ stateDiagram-v2
     Editing --> ConfirmDelete: delete an existing record
     ConfirmEffects --> [*]: confirm, saved
     ConfirmEffects --> ConfirmEffects: confirm, plan has changed / show the new one
-    ConfirmEffects --> Editing: cancel, or times no longer valid
+    ConfirmEffects --> Editing: cancel, or input no longer valid
     ConfirmDiscard --> [*]: discard
     ConfirmDiscard --> Editing: cancel
     ConfirmDelete --> [*]: confirm, deleted
@@ -227,6 +230,7 @@ stateDiagram-v2
 
 `RecordEditor` holds what was entered and decides which of these events follows. What was entered survives the end of the
 process, but not the plan of effects: the open question is planned anew and asked again, and nothing is saved without it.
+If no other record is affected any more, the form returns to `Editing`.
 
 `ActivityForm`:
 
@@ -245,22 +249,28 @@ stateDiagram-v2
 
 Saving invalid input changes no state; the form stays in `Editing` and says what is wrong.
 
+If the record or activity of a form no longer exists, the form says so instead of showing its fields, and can only be
+closed. This is not a state of its own. An open question about effects returns to `Editing` first.
+
 == Interfaces between the modules
 
 === `TrackerStore`
 
-Declared in `:domain`, implemented by `RoomTrackerStore`, used by the classes in `:domain`.
+Declared in `:domain`, implemented by `RoomTrackerStore`. The use cases in `:domain` read and write through it. In `:app`,
+`ScreenServices` and `UndoTimer` only observe it.
 
-`observe`:: Emits a snapshot of activities, records of a time range, the start of the first record, the settings and the
-pending selection, and a new one after each change. A snapshot always comes from a single state of the database. A commit
-therefore never shows up as a selection that is missing or counted twice.
+`observe`:: Emits a snapshot of activities, records of a time range, all running records whatever the range, the start
+of the first record, the settings and the pending selection, and a new one after each change. A snapshot always comes
+from a single state of the database. A commit therefore never shows up as a selection that is missing or counted twice.
 `transaction`:: Runs a block that reads and writes. Transactions run one after the other and are written completely or not
 at all. Each decision is made on what was read in the same transaction, which is why `:domain` needs no lock of its own.
 
 === `Clock`
 
-Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone, and emits when the minute,
-the date or the time zone changes while someone collects it. Without a collector it does no work.
+Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone. Whoever collects its
+changes gets the current minute and time zone at once, and again whenever one of them changes. Without a collector it
+does no work. `:domain` uses it for every decision about time; in `:app`, `ScreenServices`, `UndoTimer` and the undo bar
+use it.
 
 === `RecordEditing`
 
@@ -276,17 +286,19 @@ sequenceDiagram
     E->>S: transaction: commit pending selection, read record
     E-->>UI: record
     UI->>E: plan(edit)
-    E-->>UI: invalid, or EditPlan with the effects
+    E-->>UI: invalid, record is gone, or EditPlan with the effects
     opt other records are affected
         UI->>UI: user confirms
     end
     UI->>E: save(edit, plan)
     E->>S: transaction: plan again, write if equal
-    E-->>UI: saved, or the new EditPlan
+    E-->>UI: saved, or the new result of planning
 ----
 
 * `open` is also called for a new record, because it commits the pending selection. For an existing one it takes the record
 ID. An entry from a pending start has none yet, so it is opened by its activity, which finds the
 running record even if `UndoTimer` has committed it in the meantime.
-* `save` writes nothing if the plan is no longer the one the user saw. The caller must show the new plan.
+* `save` writes nothing if the plan is no longer the one the user saw. The caller must show the new result: another plan,
+what is invalid, or that the record is gone.
+* A record can be gone at every step, because it was deleted or replaced in the meantime. `open` then returns nothing.
 * Deleting a record affects no other record, so it needs no plan.
