@@ -1,5 +1,6 @@
 package de.drehtuer.nexttimetracker
 
+import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import de.drehtuer.nexttimetracker.data.openTrackerStore
@@ -36,9 +37,14 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+/**
+ * Without the application of the app, whose own timer would commit in the same database, by the clock of the computer.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class UndoTimerTest {
     /** Runs with the virtual time of a test. [offsetMs] sets it, as a user sets the clock of the phone. */
     private class VirtualClock(private val scheduler: TestCoroutineScheduler) : Clock {
