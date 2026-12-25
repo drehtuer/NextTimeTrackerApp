@@ -70,6 +70,23 @@ class ImportingTest {
     }
 
     @Test
+    fun `Import again after deleting a record`() = test {
+        val lunch = recordLunch()
+        importing.run(data, importing.plan(data))
+        RecordEditing(store, clock).delete(lunch)
+
+        val plan = importing.plan(data)
+        assertEquals(listOf(timeOf("12:00") to timeOf("12:30")), plan.records.map { it.start to it.end })
+        assertEquals(emptyList(), plan.newActivities)
+        assertEquals(ImportResult.Imported, importing.run(data, plan))
+
+        assertEquals(
+            listOf("Work 09:00-12:00", "Work 12:00-12:30", "Work 12:30-17:00", "Garden 18:00-19:00"),
+            stored,
+        )
+    }
+
+    @Test
     fun `Import confirmed within the undo time`() = test {
         select("Work", "20:00:00")
 
