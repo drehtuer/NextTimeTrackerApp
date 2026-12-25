@@ -1,7 +1,9 @@
 package de.drehtuer.nexttimetracker.domain
 
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
@@ -42,6 +44,24 @@ class ExportingTest {
         val export = exporting.export()
 
         assertEquals(RecordsExport("${header}Work,2027-03-01 08:00,2027-03-01 11:00,180\r\n", 1), export)
+    }
+
+    @Test
+    fun `it knows whether there is something to export`() = test {
+        assertFalse(exporting.hasRecords())
+        select("Work", "09:00:00")
+        assertFalse(exporting.hasRecords())
+        waitForUndo()
+        assertFalse(exporting.hasRecords())
+
+        select("Lunch", "12:00:00")
+        assertTrue(exporting.hasRecords())
+        tracking.undo()
+        assertFalse(exporting.hasRecords())
+
+        select("Lunch", "12:00:00")
+        waitForUndo()
+        assertTrue(exporting.hasRecords())
     }
 
     @Test

@@ -28,6 +28,9 @@ sealed interface Screen {
         Screen
 
     data object Settings : Screen
+
+    /** [address] is that of the chosen file. How far the import is does not belong to the navigation. */
+    data class Import(val address: String) : Screen
 }
 
 enum class RecordFormState { EDITING, CONFIRM_EFFECTS, CONFIRM_DISCARD, CONFIRM_DELETE }
@@ -46,6 +49,9 @@ sealed interface NavigationEvent {
     data object OpenActivities : NavigationEvent
 
     data object OpenSettings : NavigationEvent
+
+    /** The user has chosen the file at [address]. */
+    data class OpenImport(val address: String) : NavigationEvent
 
     data class OpenActivity(val activityId: Long) : NavigationEvent
 

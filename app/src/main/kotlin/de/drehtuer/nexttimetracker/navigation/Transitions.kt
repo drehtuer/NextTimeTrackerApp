@@ -10,6 +10,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Deleted
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Discard
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenActivities
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenActivity
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenImport
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenRecord
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenSettings
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenTrack
@@ -48,7 +49,8 @@ private fun Screen.on(event: NavigationEvent): Step = when (this) {
     is Screen.RecordForm -> on(event)
     Screen.ActivityList -> onActivityList(event)
     is Screen.ActivityForm -> on(event)
-    Screen.Settings -> closeOnBack(event)
+    Screen.Settings -> if (event is OpenImport) Step.Open(Screen.Import(event.address)) else closeOnBack(event)
+    is Screen.Import -> closeOnBack(event)
 }
 
 private fun closeOnBack(event: NavigationEvent) = if (event is Back) Step.Close else Step.Stay

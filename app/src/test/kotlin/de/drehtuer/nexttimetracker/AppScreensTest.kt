@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import de.drehtuer.nexttimetracker.domain.BERLIN
 import de.drehtuer.nexttimetracker.domain.NOT_STORED
@@ -90,6 +91,21 @@ class AppScreensTest {
         screen.shows("New record")
         screen.click("Back")
         screen.shows("Today", "Nothing tracked yet")
+    }
+
+    @Test
+    fun `a chosen file is imported, and leads back to the settings`() {
+        screen.documents.add("file", "Work,2027-03-01 09:00:00,2027-03-01 12:00:00")
+        show()
+        screen.click("Settings")
+        compose.onNodeWithText("Import from SimpleTimeTracker").performScrollTo().performClick()
+        compose.runOnIdle { screen.pickers.answer("file") }
+        compose.waitForIdle()
+        screen.click("Import")
+        screen.click("Done")
+        screen.shows("Settings", "Import from SimpleTimeTracker")
+        screen.click("Back")
+        screen.spoken("Work, 09:00 to 12:00, 3 h").assertExists()
     }
 
     @Test

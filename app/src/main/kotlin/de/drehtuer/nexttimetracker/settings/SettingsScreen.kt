@@ -32,7 +32,7 @@ import de.drehtuer.nexttimetracker.ui.SectionLabel
 import de.drehtuer.nexttimetracker.ui.TitleBar
 import de.drehtuer.nexttimetracker.ui.undoBarFor
 
-/** Every change counts at once. */
+/** Every change of a setting counts at once. */
 @Composable
 fun SettingsScreen(services: ScreenServices, send: (NavigationEvent) -> Unit) {
     val current by remember(services) { services.observe() }.collectAsStateWithLifecycle(null)
@@ -50,6 +50,9 @@ fun SettingsScreen(services: ScreenServices, send: (NavigationEvent) -> Unit) {
             HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             SectionLabel("Time to undo", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             UndoTimes(settings.undoTime) { services.launch { services.tracking.setUndoTime(it) } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            SectionLabel("Data", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            DataSection(shown, services, send)
         }
     }
 }
@@ -92,7 +95,7 @@ private fun UndoTimes(chosen: UndoTime, onChoose: (UndoTime) -> Unit) {
 }
 
 @Composable
-private fun Explanation(text: String, modifier: Modifier = Modifier) {
+internal fun Explanation(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         modifier,

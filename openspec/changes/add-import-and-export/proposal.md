@@ -8,7 +8,7 @@ NextTimeTracker replaces SimpleTimeTracker, but it starts empty, so years of rec
 
 - Import activities and finished records from a file written by SimpleTimeTracker: its backup file, or its CSV file.
 - Show what an import would do before anything is written: how many records and which activities are added, and everything that is changed, left out or not supported.
-- Existing records are never changed by an import. Imported records only fill time in which nothing was tracked, so importing the same file twice adds nothing.
+- Existing records are never changed by an import. Imported records only fill time in which nothing was tracked, so importing the same file twice adds nothing, unless what it added was changed, some of its records were in the future, or local times are read in another time zone.
 - Take over the colour, icon and archived state of activities from a backup file, matched to the app's own colours and icons.
 - Export all finished records as a CSV file for spreadsheets.
 - Both are opened from the settings and use Android's file picker. The app still needs no permission for the network or for storage.

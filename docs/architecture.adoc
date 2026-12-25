@@ -4,8 +4,6 @@ How NextTimeTracker is built. What it does is specified in `openspec/specs/`; th
 
 == Building blocks
 
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet: `Importing`, `Exporting`, `Documents`.
-
 [source,mermaid]
 ----
 flowchart LR
@@ -24,6 +22,7 @@ flowchart LR
         IMP["Importing"]
         EXP["Exporting"]
         DAY["DayCalculator"]
+        READ["readers of the<br/>file formats"]
         PORTS["TrackerStore, Clock<br/>(interfaces)"]
     end
     subgraph data[":data (Android)"]
@@ -31,7 +30,7 @@ flowchart LR
     end
     UI --> NAV
     UI --> SERV
-    UI --> DAY
+    UI --> DAY & READ
     SERV --> TRACK & ACT & EDIT & IMP & EXP & PORTS
     SERV --> DOCS
     TIMER --> TRACK & PORTS
@@ -45,9 +44,9 @@ It is a plain JVM module, so the build rejects Android types.
 * `Tracking` selects, undoes and commits, and changes the tracking settings.
 * `Activities` creates, changes, archives and deletes activities.
 * `RecordEditing` checks and saves records entered by hand.
-* `Importing` plans and carries out an import. The file formats are read by pure functions, which all give the same
-model, so nothing else knows where the data came from.
-* `Exporting` gives the finished records as CSV. It changes nothing.
+* `Importing` plans and carries out an import. It does not read the file: the import screen does that with pure functions,
+one for each format. They all give the same model, so nothing else knows where the data came from.
+* `Exporting` gives the finished records as CSV, and says whether there are any. It changes nothing.
 * `DayCalculator` turns a snapshot, a date, a time zone and the current minute into the entries and totals of a day. It is
 a pure function and reads nothing itself.
 `:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
@@ -55,10 +54,10 @@ the build enforces.
 `:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on
 `:domain`, and on `:data` only to create the store.
 * `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and
-the use cases `Tracking`, `Activities`, `RecordEditing`, `Importing` and `Exporting`. It keeps
-`TrackerStore` to itself, so a screen cannot change data in another way. It also passes on the `Clock`, for the time
-that is left to undo. What the user decided is carried out in a scope that lives as long as the app, so leaving a screen
-does not interrupt it.
+the use cases `Tracking`, `Activities`, `RecordEditing`, `Importing` and `Exporting`. It keeps `TrackerStore` to itself,
+so a screen cannot change data in another way. It also passes on `Documents`, and the `Clock` for the time that is left
+to undo and for the time zone of an import. What the user decided is carried out in a scope that lives as long as the
+app, so leaving a screen does not interrupt it.
 * `Documents` reads and writes the files that the user chooses in Android's file picker. It decides nothing about their
 content.
 * The colours and icons of an imported file are matched to the keys of the app by a pure function in `:app`, because
@@ -67,20 +66,17 @@ only `:app` knows the keys.
 
 == Time
 
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet: imported records, CSV files.
-
 * Starts and ends are whole minutes since the epoch, in UTC. Only `Minute.of` cuts off seconds.
 * Local dates and times exist only at the edges: `DayCalculator` divides time into days, `RecordEditing` converts what the
-user enters, and `EnteredTime` and `timeText` turn minutes back into local times to show them. All are given the time
-zone. So are the reader and the writer of CSV files, which hold local times too.
+user enters, and `EnteredTime` and `timeText` turn minutes back into local times to show them. In `:app`, some dates are
+made in the same way, such as those in the preview of an import and in the suggested name of an export. All are given the
+time zone. So are the reader and the writer of CSV files, which hold local times too.
 * Each record keeps the time zone it was started in, or for an imported one the phone's time zone when the file was
 read. Nothing reads it yet; it is stored because it cannot be recovered later.
 * Code in `:domain` gets the time and the time zone only from `Clock` or as a parameter, never from the system. Nothing but
 review enforces this.
 
 == Stored data
-
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet: the import, the CSV file.
 
 `TrackerStore` holds activities, records, the settings and at most one pending selection. The tables are defined by the
 exported schemas in `data/schemas/`. What the schema does not show:
@@ -102,8 +98,6 @@ app only as a CSV file that the user saves, at a place the user chooses. Copying
 that one is set up, is allowed on purpose.
 
 == Selecting and undoing
-
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet: _settle_ by an import.
 
 A selection is not written to the records at once. It is stored as the pending selection, with its own time and the time at
 which undo ends, and changes the records only when it is committed. Undo deletes it.
@@ -176,8 +170,6 @@ commits an expired selection itself before it handles the next one.
 that applies it is the one that commits it, so what is shown and what is stored later cannot differ.
 
 == Screens and navigation
-
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet: `Import`.
 
 [source,mermaid]
 ----
@@ -283,8 +275,6 @@ closed. This is not a state of its own. An open question about effects returns t
 
 === Inside the import screen
 
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet.
-
 [source,mermaid]
 ----
 stateDiagram-v2
@@ -326,8 +316,8 @@ at all. Each decision is made on what was read in the same transaction, which is
 
 Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone. Whoever collects its
 changes gets the current minute and time zone at once, and again whenever one of them changes. Without a collector it
-does no work. `:domain` uses it for every decision about time; in `:app`, `ScreenServices`, `UndoTimer` and the undo bar
-use it.
+does no work. `:domain` uses it for every decision about time; in `:app`, `ScreenServices`, `UndoTimer`, the undo bar and
+the import screen use it.
 
 === `RecordEditing`
 
@@ -362,8 +352,6 @@ what is invalid, or that the record is gone.
 
 === `Importing`
 
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet.
-
 Used by the import screen, in two steps like `RecordEditing`:
 
 `plan`:: Says what importing the content of a file would do, with the pending selection applied. It writes nothing.
@@ -371,12 +359,12 @@ Used by the import screen, in two steps like `RecordEditing`:
 the user saw. Otherwise it writes nothing of the import, and returns the new plan, which the caller must show.
 
 * Whatever was tracked wins: a plan only adds activities and records, and never changes or deletes any.
-* A second import of the same file has an empty plan.
+* A second import of the same file has an empty plan, as long as everything that the first one added is unchanged. There are
+two exceptions: a CSV file with local times that is read in another time zone, and records that were in the future the
+first time.
 * If writing fails, the exception reaches the caller, and nothing is written.
 
 === `Documents`
-
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet.
 
 Declared in `:app`, so that screens can be tested without Android's file access. It opens a file for reading or for
 writing, hands it over as a stream and closes it. This runs on a background thread, including the code that uses the
@@ -386,14 +374,15 @@ later can fail.
 
 == Files
 
-NOTE: Planned in change `add-import-and-export`, not verified against the code yet.
+NOTE: Planned in change `add-import-and-export`, not compared with real files yet: an archived activity, a mixed colour, an
+emoji as icon, a comment and a tag.
 
 === Read: SimpleTimeTracker
 
 The formats belong to SimpleTimeTracker and can change with any of its versions. Readers therefore ignore what they do
 not know, and count a row that they cannot read instead of failing. A file whose first line is `app simple time tracker`
 is a backup; every other one is read as CSV. If that finds neither the header nor a record that can be read, the file is
-of another kind.
+of another kind. So is one that has a zero byte near its start, such as a photo or a video, which is not read any further.
 
 Backup:: UTF-8, one row per line, columns separated by tabs. The first column is the kind of row, the following ones are
 counted from 1. Three kinds are used:

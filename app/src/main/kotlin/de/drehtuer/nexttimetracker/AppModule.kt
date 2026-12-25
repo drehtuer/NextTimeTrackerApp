@@ -10,6 +10,7 @@ import de.drehtuer.nexttimetracker.data.openTrackerStore
 import de.drehtuer.nexttimetracker.domain.Clock
 import de.drehtuer.nexttimetracker.domain.TrackerStore
 import de.drehtuer.nexttimetracker.domain.Tracking
+import de.drehtuer.nexttimetracker.ui.Documents
 import de.drehtuer.nexttimetracker.ui.ScreenServices
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -28,13 +29,16 @@ object AppModule {
     fun clock(@ApplicationContext context: Context): Clock = AndroidClock(context)
 
     @Provides
+    fun documents(@ApplicationContext context: Context): Documents = AndroidDocuments(context.contentResolver)
+
+    @Provides
     fun tracking(store: TrackerStore, clock: Clock) = Tracking(store, clock)
 
     /** Its scope lives as long as the process, so that what the user decided is finished on any screen. */
     @Provides
     @Singleton
-    fun screenServices(store: TrackerStore, clock: Clock) =
-        ScreenServices(store, clock, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+    fun screenServices(store: TrackerStore, clock: Clock, documents: Documents) =
+        ScreenServices(store, clock, documents, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
 
     @Provides
     fun undoTimer(store: TrackerStore, tracking: Tracking, clock: Clock) = UndoTimer(store, tracking, clock)

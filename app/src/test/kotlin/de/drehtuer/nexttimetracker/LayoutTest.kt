@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import de.drehtuer.nexttimetracker.activities.ActivityFormScreen
@@ -21,6 +22,7 @@ import de.drehtuer.nexttimetracker.domain.Settings
 import de.drehtuer.nexttimetracker.domain.TestTracker
 import de.drehtuer.nexttimetracker.domain.TimeRecord
 import de.drehtuer.nexttimetracker.domain.minute
+import de.drehtuer.nexttimetracker.importing.ImportScreen
 import de.drehtuer.nexttimetracker.navigation.ActivityFormState
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent
 import de.drehtuer.nexttimetracker.navigation.RecordFormState
@@ -45,6 +47,8 @@ class Sight(
     private val name: String,
     val prepare: suspend TestTracker.() -> Unit = { usualDay() },
     val then: TestScreen.() -> Unit = {},
+    /** The content of the file that is imported. */
+    val file: String? = null,
     val content: @Composable TestTracker.(ScreenServices, (NavigationEvent) -> Unit) -> Unit,
 ) {
     override fun toString() = name
@@ -118,6 +122,15 @@ private val ACTIVITIES = listOf(
     },
     Sight("activity is gone") { services, send -> ActivityFormScreen(services, Screen.ActivityForm(99), send) },
     Sight("settings") { services, send -> SettingsScreen(services, send) },
+    Sight("settings on first start", {}) { services, send -> SettingsScreen(services, send) },
+    Sight(
+        "settings after a failed export",
+        then = {
+            documents.isFull = true
+            text("Export as CSV").performScrollTo().performClick()
+            pickers.answer("file")
+        },
+    ) { services, send -> SettingsScreen(services, send) },
 )
 
 private val RECORDS = listOf(
@@ -157,6 +170,40 @@ private val RECORDS = listOf(
     },
 )
 
+private const val HEADER = "activity name,time started,time ended,comment,categories,record tags\n"
+
+/** Has every number that the preview can show. */
+private const val DIFFICULT_FILE = HEADER +
+    "Reading,2025-10-26 02:15:00,2025-10-26 04:00:00,comment,,tag\n" +
+    "Reading,2025-10-26 03:00:00,2025-10-26 05:00:00\n" +
+    "$LONG_NAME and its guests,2027-03-01 08:00:00,2027-03-01 09:00:00\n" +
+    "Reading,2027-03-01 09:00:00,2027-03-01 10:00:00\n" +
+    "Reading,2027-02-27 09:00:05,2027-02-27 09:00:50\n" +
+    "Reading,2027-03-01 09:00:00,2028-03-01 10:00:00\n" +
+    "Reading,damaged,2027-03-01 10:00:00\n"
+
+private val IMPORT = Screen.Import("file")
+
+private val IMPORTS = listOf(
+    Sight("import", file = DIFFICULT_FILE) { services, send -> ImportScreen(services, IMPORT, send) },
+    Sight("import finished", then = { click("Import") }, file = DIFFICULT_FILE) { services, send ->
+        ImportScreen(services, IMPORT, send)
+    },
+    Sight(
+        "import has changed",
+        then = {
+            prepare { record("Garden", "2027-03-01T08:00", "2027-03-01T08:10") }
+            click("Import")
+        },
+        file = DIFFICULT_FILE,
+    ) { services, send -> ImportScreen(services, IMPORT, send) },
+    Sight("nothing to import", file = "${HEADER}Garden,2027-03-01 09:00:00,2027-03-01 10:00:00") { services, send ->
+        ImportScreen(services, IMPORT, send)
+    },
+    Sight("file is gone") { services, send -> ImportScreen(services, IMPORT, send) },
+    Sight("other kind of file", file = "milk, bread") { services, send -> ImportScreen(services, IMPORT, send) },
+)
+
 /** Measures every screen as it is designed, at the usual and at twice the font size. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class LayoutTest(private val sight: Sight, private val fontScale: Float) {
@@ -170,6 +217,7 @@ class LayoutTest(private val sight: Sight, private val fontScale: Float) {
         if (tall) RuntimeEnvironment.setQualifiers("+h3000dp")
         RuntimeEnvironment.setFontScale(fontScale)
         screen.prepare(sight.prepare)
+        sight.file?.let { screen.documents.add("file", it) }
         screen.show { services, send -> with(sight) { screen.tracker.content(services, send) } }
         compose.waitForIdle()
         sight.then(screen)
@@ -244,6 +292,6 @@ class LayoutTest(private val sight: Sight, private val fontScale: Float) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
         fun parameters(): List<Array<Any>> =
-            (DAYS + ACTIVITIES + RECORDS).flatMap { sight -> listOf(arrayOf(sight, 1f), arrayOf(sight, 2f)) }
+            (DAYS + ACTIVITIES + RECORDS + IMPORTS).flatMap { sight -> listOf(arrayOf(sight, 1f), arrayOf(sight, 2f)) }
     }
 }

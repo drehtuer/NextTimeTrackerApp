@@ -22,7 +22,8 @@ import org.junit.Test
 class ScreenServicesTest {
     private val tracker = TestTracker()
     private val dispatcher = UnconfinedTestDispatcher()
-    private val services = ScreenServices(tracker.store, tracker.clock, CoroutineScope(SupervisorJob() + dispatcher))
+    private val services =
+        ScreenServices(tracker.store, tracker.clock, FakeDocuments(), CoroutineScope(SupervisorJob() + dispatcher))
 
     @Test
     fun `it shows the pending selection, and offers to undo it`() = runTest(dispatcher) {

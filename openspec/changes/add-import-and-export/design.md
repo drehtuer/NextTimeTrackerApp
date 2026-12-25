@@ -35,6 +35,8 @@ flowchart LR
     W --> S
 ```
 
+A file that is no backup is read as CSV. If that finds neither the header nor a record that can be read, the file is of another kind; otherwise a photo would be shown as an import without records. A zero byte near the start means the same. No text file has one, and a video would otherwise be read into memory completely before it is refused.
+
 Both readers give the same `ImportFile`: activities with their raw colour and icon, records, and counts of what was left out. Everything after that knows only one format.
 
 The mapping of colours and icons is a pure function in `:app`, because the keys and shades are defined there and `:domain` treats them as opaque.
@@ -51,7 +53,7 @@ The mapping of colours and icons is a pure function in `:app`, because the keys 
 
 ### D3: Imported records only take free time
 
-`planImport` merges overlapping records of the same activity in the file, then cuts each record by the union of all existing records. A running record blocks everything from its start on. This does not depend on the setting for several activities, so the result is the same whenever the file is imported, and a second import finds no free time.
+`planImport` merges overlapping records of the same activity in the file, then cuts each record by the union of all existing records. A running record blocks everything from its start on. This does not depend on the setting for several activities, so the result is the same whenever the file is imported, and a second import finds no free time. That needs the same times: a CSV file with local times gives others in another time zone (see Risks).
 
 Imported records of different activities may overlap each other also while one activity is tracked at a time. Such records exist already after the setting was turned off, and every reader copes with them.
 
@@ -117,5 +119,6 @@ The lasting description is in `docs/architecture.adoc`. The implementation must 
 - [After the import, gaps between old records are shown as untracked, because the first record is now years earlier] → This is what the day view specifies, and it is correct: nothing was tracked there.
 - [A large file takes a noticeable time] → Progress is shown, and the import runs on if the user leaves the screen. Task 6.2 measures it on the phone.
 - [If Android recreates the screen while an import is being written, the screen reads the file again and then says "Nothing to import" instead of "Import finished"] → Accepted. It is rare, the message is true, and the data is complete.
+- [A CSV file with local times that is imported again in another time zone adds its records a second time, moved by the difference, wherever nothing was tracked] → Accepted. The preview names the time zone and the number of records before anything is written, and a backup has no local times.
 - [A name that starts with `=` is a formula for a spreadsheet] → Accepted. The names come from the user, and a changed name would be wrong in every other program.
 - [German spreadsheets may expect semicolons] → Commas are the standard, and LibreOffice and Excel let the user choose when importing.

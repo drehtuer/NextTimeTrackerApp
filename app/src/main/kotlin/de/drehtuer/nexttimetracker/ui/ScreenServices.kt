@@ -3,6 +3,8 @@ package de.drehtuer.nexttimetracker.ui
 import de.drehtuer.nexttimetracker.domain.Activities
 import de.drehtuer.nexttimetracker.domain.Clock
 import de.drehtuer.nexttimetracker.domain.ClockReading
+import de.drehtuer.nexttimetracker.domain.Exporting
+import de.drehtuer.nexttimetracker.domain.Importing
 import de.drehtuer.nexttimetracker.domain.Minute
 import de.drehtuer.nexttimetracker.domain.MinuteRange
 import de.drehtuer.nexttimetracker.domain.RecordEditing
@@ -22,10 +24,17 @@ import kotlinx.coroutines.launch
  * All that screens can read and do. It keeps the store to itself, so that a screen can only change data through the use
  * cases. [scope] has to live as long as the app and run on the main thread.
  */
-class ScreenServices(private val store: TrackerStore, val clock: Clock, private val scope: CoroutineScope) {
+class ScreenServices(
+    private val store: TrackerStore,
+    val clock: Clock,
+    val documents: Documents,
+    private val scope: CoroutineScope,
+) {
     val tracking = Tracking(store, clock)
     val activities = Activities(store, clock)
     val records = RecordEditing(store, clock)
+    val importing = Importing(store, clock)
+    val exporting = Exporting(store, clock)
 
     /** What to show, whenever the data, the minute or the time zone changes. [range] says which records are needed. */
     @OptIn(ExperimentalCoroutinesApi::class)

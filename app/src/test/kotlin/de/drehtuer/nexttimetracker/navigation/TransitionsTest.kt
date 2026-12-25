@@ -10,6 +10,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Deleted
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Discard
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenActivities
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenActivity
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenImport
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenRecord
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenSettings
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenTrack
@@ -18,6 +19,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Saved
 import de.drehtuer.nexttimetracker.navigation.Screen.ActivityForm
 import de.drehtuer.nexttimetracker.navigation.Screen.ActivityList
 import de.drehtuer.nexttimetracker.navigation.Screen.Day
+import de.drehtuer.nexttimetracker.navigation.Screen.Import
 import de.drehtuer.nexttimetracker.navigation.Screen.RecordForm
 import de.drehtuer.nexttimetracker.navigation.Screen.Settings
 import de.drehtuer.nexttimetracker.navigation.Screen.Track
@@ -68,7 +70,13 @@ class TransitionsTest {
             backUnsaved to emptyList(),
         )
 
-        Settings -> mapOf(back to emptyList(), backUnsaved to emptyList())
+        Settings -> mapOf(
+            OpenImport(ADDRESS) to listOf(Settings, Import(ADDRESS)),
+            back to emptyList(),
+            backUnsaved to emptyList(),
+        )
+
+        is Import -> mapOf(back to emptyList(), backUnsaved to emptyList())
 
         is RecordForm -> drawn(screen)
 
@@ -131,7 +139,7 @@ class TransitionsTest {
         val screens = reachable().map { it.last() }.toSet()
 
         assertEquals(setOf(Day(), Day(DATE)), screens.filterIsInstance<Day>().toSet())
-        assertTrue(screens.containsAll(listOf(Track, ActivityList, Settings)))
+        assertTrue(screens.containsAll(listOf(Track, ActivityList, Settings, Import(ADDRESS))))
         val records = screens.filterIsInstance<RecordForm>()
         assertEquals(RecordFormState.entries.toSet(), records.map { it.state }.toSet())
         assertEquals(setOf(RecordTarget.New, stored.target, running.target), records.map { it.target }.toSet())
@@ -171,5 +179,7 @@ class TransitionsTest {
             val once = START.after(event)
             assertEquals(once, once.after(event))
         }
+        val once = START.after(OpenSettings).after(OpenImport(ADDRESS))
+        assertEquals(once, once.after(OpenImport(ADDRESS)))
     }
 }

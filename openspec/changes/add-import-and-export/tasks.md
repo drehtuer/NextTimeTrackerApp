@@ -23,23 +23,23 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 4. Import screen (`:app`)
 
-- [ ] 4.1 Implement the mapping of colours and icons; verify with unit tests of every row in the tables of the `data-import` spec, mixed colours, unknown numbers, unknown icons and emoji, and that every result is a key of the app
-- [ ] 4.2 Add `Documents` for reading and writing files, with a fake (design D5), and add it with `Importing` and `Exporting` to `ScreenServices`; verify with a Robolectric test of reading, writing, replacing a longer file, a file that cannot be opened, and that streams are used off the main thread
-- [ ] 4.3 Implement `ImportModel` (design D7); verify with a test for every combination of state, event and condition, that every state can be reached and left, and that only `Done` survives the end of the process
-- [ ] 4.4 Add `Import` to `Navigation` and to the saved stack; verify with the existing tests of every event on every possible stack
-- [ ] 4.5 Implement the import screen; verify with Compose tests of the preview, nothing to add, changed data, success and both failures, and with the existing layout tests at 200 % font size and for touch targets
+- [x] 4.1 Implement the mapping of colours and icons; verify with unit tests of every row in the tables of the `data-import` spec, mixed colours, unknown numbers, unknown icons and emoji, and that every result is a key of the app
+- [x] 4.2 Add `Documents` for reading and writing files, with a fake (design D5), and add it with `Importing` and `Exporting` to `ScreenServices`; verify with a Robolectric test of reading, writing, replacing a longer file, a file that cannot be opened, and that streams are used off the main thread
+- [x] 4.3 Implement `ImportModel` (design D7); verify with a test for every combination of state, event and condition, that every state can be reached and left, and that only `Done` survives the end of the process
+- [x] 4.4 Add `Import` to `Navigation` and to the saved stack; verify with the existing tests of every event on every possible stack
+- [x] 4.5 Implement the import screen; verify with Compose tests of the preview, nothing to add, changed data, success and both failures, and with the existing layout tests at 200 % font size and for touch targets
 
 ## 5. Settings (`:app`)
 
-- [ ] 5.1 Add the section "Data" with import and export, the file pickers and the result of the export; verify with Compose tests of choosing a file, leaving the picker, the suggested name, success, failure, and no finished records
-- [ ] 5.2 Remove import and export from the planned changes in `README.adoc` and name them in the status; verify that it renders without a warning
+- [x] 5.1 Add the section "Data" with import and export, the file pickers and the result of the export; verify with Compose tests of choosing a file, leaving the picker, the suggested name, success, failure, and no finished records
+- [x] 5.2 Remove import and export from the planned changes in `README.adoc` and name them in the status; verify that it renders without a warning
 
 ## 6. Checks with real data
 
-- [ ] 6.1 (owner) (device) Export a backup and a CSV file from SimpleTimeTracker and import each into an app without records; verify that the numbers of records and activities match and that some days agree in both apps. The files hold private data and are not added to the repository
-- [ ] 6.2 (device) Import the largest file available; verify that the screen stays responsive, and note the time it takes
-- [ ] 6.3 (device) Import the same file again after tracking for a while; verify that nothing is added and nothing has changed
-- [ ] 6.4 (device) Export and open the file in a spreadsheet; verify umlauts, dates and the sum of the minutes for one day
+- [x] 6.1 (owner) (device) Export a backup and a CSV file from SimpleTimeTracker and import each into an app without records; verify that the numbers of records and activities match and that some days agree in both apps. The files hold private data and are not added to the repository
+- [x] 6.2 (device) Import the largest file available; verify that the screen stays responsive, and note the time it takes. Measured with a CSV file of 2053 records (127 KiB), debug build: about 0.65 s until the preview, about 0.55 s for the import, main thread never busy for more than 50 ms at once
+- [x] 6.3 (device) Import the same file again after tracking for a while; verify that nothing is added and nothing has changed
+- [x] 6.4 (device) Export and open the file in a spreadsheet; verify umlauts, dates and the sum of the minutes for one day. Checked with 2049 records in LibreOffice Calc 24.2 and 26.2: everything is correct, but Calc reads the times as text unless "Detect special numbers" is ticked in its import dialog, which `README.adoc` says. Not checked in Excel
 
 ## Workflow follow-up
 
