@@ -37,8 +37,8 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 ## 6. Checks with real data
 
 - [x] 6.1 (owner) (device) Export a backup and a CSV file from SimpleTimeTracker and import each into an app without records; verify that the numbers of records and activities match and that some days agree in both apps. The files hold private data and are not added to the repository
-- [ ] 6.2 (device) Import the largest file available; verify that the screen stays responsive, and note the time it takes
-- [ ] 6.3 (device) Import the same file again after tracking for a while; verify that nothing is added and nothing has changed
+- [x] 6.2 (device) Import the largest file available; verify that the screen stays responsive, and note the time it takes. Measured with a CSV file of 2053 records (127 KiB), debug build: about 0.65 s until the preview, about 0.55 s for the import, main thread never busy for more than 50 ms at once
+- [x] 6.3 (device) Import the same file again after tracking for a while; verify that nothing is added and nothing has changed
 - [ ] 6.4 (device) Export and open the file in a spreadsheet; verify umlauts, dates and the sum of the minutes for one day
 
 ## Workflow follow-up
