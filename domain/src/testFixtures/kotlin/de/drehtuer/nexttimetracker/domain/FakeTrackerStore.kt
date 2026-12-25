@@ -84,6 +84,11 @@ private class FakeTransaction(var state: FakeTrackerStore.State) : TrackerTransa
         return id
     }
 
+    override suspend fun insertRecords(records: List<TimeRecord>) {
+        val stored = records.mapIndexed { index, record -> record.copy(id = state.nextId + index) }
+        state = state.copy(records = state.records + stored, nextId = state.nextId + stored.size)
+    }
+
     override suspend fun updateRecord(record: TimeRecord) {
         state = state.copy(records = state.records.map { if (it.id == record.id) record else it })
     }

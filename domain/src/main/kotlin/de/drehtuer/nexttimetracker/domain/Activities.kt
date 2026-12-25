@@ -116,4 +116,4 @@ fun nameProblem(name: String, others: List<Activity>): NameProblem? {
 }
 
 /** Time without an activity is shown under this name. */
-private const val RESERVED_KEY = "untracked"
+internal const val RESERVED_KEY = "untracked"

@@ -156,6 +156,35 @@ class RoomTrackerStoreTest {
     }
 
     @Test
+    fun `many records are inserted under new IDs`() = runBlocking {
+        val id = store.transaction { insertActivity(work) }
+        val record = TimeRecord(NOT_STORED, id, nine, ten, BERLIN)
+
+        store.transaction { insertRecords(listOf(record, record.copy(start = ten, end = null))) }
+
+        val stored = snapshot().records.sortedBy { it.start }
+        assertEquals(listOf(nine to ten, ten to null), stored.map { it.start to it.end })
+        assertEquals(2, stored.map { it.id }.minus(NOT_STORED).distinct().size)
+    }
+
+    @Test
+    fun `a failure in the middle of many records writes none of them`() = runBlocking {
+        val id = store.transaction { insertActivity(work) }
+        val record = TimeRecord(NOT_STORED, id, nine, ten, BERLIN)
+        val withoutActivity = record.copy(activityId = 999)
+
+        assertFailsWith<SQLiteConstraintException> {
+            store.transaction {
+                insertActivity(work.copy(name = "Lunch"))
+                insertRecords(listOf(record, withoutActivity, record))
+            }
+        }
+
+        assertEquals(emptyList(), snapshot().records)
+        assertEquals(listOf("Work"), snapshot().activities.map { it.name })
+    }
+
+    @Test
     fun `transactions run one after the other`() = runBlocking {
         val id = store.transaction { insertActivity(work.copy(name = "0")) }
 

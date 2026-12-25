@@ -38,6 +38,18 @@ class FakeTrackerStoreTest {
     }
 
     @Test
+    fun `many records are inserted under new IDs`() = runTest {
+        store.transaction {
+            val id = insertActivity(work)
+            val record = TimeRecord(NOT_STORED, id, nine, ten, BERLIN)
+            insertRecords(listOf(record, record))
+            insertRecord(record)
+        }
+
+        assertEquals(3, store.records.map { it.id }.minus(NOT_STORED).distinct().size)
+    }
+
+    @Test
     fun `a transaction that fails changes nothing`() = runTest {
         assertFailsWith<IllegalStateException> {
             store.transaction {

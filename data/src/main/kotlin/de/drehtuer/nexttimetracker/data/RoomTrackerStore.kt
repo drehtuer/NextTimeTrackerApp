@@ -78,6 +78,9 @@ private class RoomTransaction(database: TrackerDatabase) : TrackerTransaction {
 
     override suspend fun insertRecord(record: TimeRecord) = records.insert(record.toEntity())
 
+    override suspend fun insertRecords(records: List<TimeRecord>) =
+        this.records.insertAll(records.map { it.toEntity() })
+
     override suspend fun updateRecord(record: TimeRecord) = records.update(record.toEntity())
 
     override suspend fun deleteRecord(id: Long) = records.delete(id)

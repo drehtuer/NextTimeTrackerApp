@@ -63,6 +63,9 @@ interface TrackerTransaction : TrackerReader {
     /** Stores [record] under a new ID, which is returned. */
     suspend fun insertRecord(record: TimeRecord): Long
 
+    /** Stores many [records] at once, each under a new ID. */
+    suspend fun insertRecords(records: List<TimeRecord>)
+
     suspend fun updateRecord(record: TimeRecord)
 
     suspend fun deleteRecord(id: Long)
