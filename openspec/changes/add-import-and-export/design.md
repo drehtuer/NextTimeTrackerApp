@@ -53,7 +53,7 @@ The mapping of colours and icons is a pure function in `:app`, because the keys 
 
 ### D3: Imported records only take free time
 
-`planImport` merges overlapping records of the same activity in the file, then cuts each record by the union of all existing records. A running record blocks everything from its start on. This does not depend on the setting for several activities, so the result is the same whenever the file is imported, and a second import finds no free time. That needs the same times: a CSV file with local times gives others in another time zone (see Risks).
+`planImport` merges overlapping records of the same activity in the file, then cuts each record by the union of all existing records. A running record blocks everything from its start on. This does not depend on the setting for several activities, so a second import finds no free time as long as the records in the app stay. If one that was there before the first import is deleted or shortened, a second import fills the time that became free. That is the same rule, and the preview shows it; preventing it would mean storing what was imported before. A second import also needs the same times: a CSV file with local times gives others in another time zone (see Risks).
 
 Imported records of different activities may overlap each other also while one activity is tracked at a time. Such records exist already after the setting was turned off, and every reader copes with them.
 

@@ -279,8 +279,12 @@ An import SHALL NOT change or remove existing records. Imported records SHALL be
 - **THEN** "Reading" is left out
 
 #### Scenario: Import the same file again
-- **WHEN** the user imports a file a second time in the same time zone, everything that the first import added is unchanged, and no record of the file was in the future then
+- **WHEN** the user imports a file a second time in the same time zone, everything that the first import added is unchanged, no time that was tracked then has become free, and no record of the file was in the future then
 - **THEN** no record and no activity is added
+
+#### Scenario: Import again after deleting a record
+- **WHEN** "Lunch" was tracked in the app from 12:00 to 12:30, a file with "Work" from 09:00 to 17:00 on that day was imported, and the user deletes "Lunch" and imports the file again
+- **THEN** "Work" from 12:00 to 12:30 is added
 
 ### Requirement: Overlaps within the file
 Imported records of different activities that overlap each other SHALL be kept, because SimpleTimeTracker can track several at a time. Records of the same activity that overlap SHALL become one record over the time of both.

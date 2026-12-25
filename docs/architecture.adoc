@@ -360,8 +360,8 @@ the user saw. Otherwise it writes nothing of the import, and returns the new pla
 
 * Whatever was tracked wins: a plan only adds activities and records, and never changes or deletes any.
 * A second import of the same file has an empty plan, as long as everything that the first one added is unchanged. There are
-two exceptions: a CSV file with local times that is read in another time zone, and records that were in the future the
-first time.
+three exceptions: time that was tracked the first time and is free now, for example because a record was deleted; a CSV
+file with local times that is read in another time zone; and records that were in the future the first time.
 * If writing fails, the exception reaches the caller, and nothing is written.
 
 === `Documents`
@@ -403,4 +403,4 @@ name, start, end, comment, categories, tags, duration, and duration in minutes. 
 === Written: CSV
 
 The format is specified in link:../openspec/specs/[openspec/specs/], capability `data-export`. It is made for
-spreadsheets. `Importing` does not read it, so it is no backup.
+spreadsheets. The import does not accept it, so it is no backup.
