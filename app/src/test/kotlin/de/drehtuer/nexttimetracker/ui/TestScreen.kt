@@ -1,9 +1,11 @@
 package de.drehtuer.nexttimetracker.ui
 
 import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -28,7 +30,9 @@ import kotlinx.coroutines.runBlocking
 /** A screen on fake data. It is spoken to by what is on it, and keeps where it wanted to go in [sent]. */
 class TestScreen(private val compose: ComposeContentTestRule, startTime: String = "09:00:00") {
     val tracker = TestTracker(startTime)
-    val services = ScreenServices(tracker.store, tracker.clock, CoroutineScope(Dispatchers.Unconfined))
+    val documents = FakeDocuments()
+    val pickers = FakePickers()
+    val services = ScreenServices(tracker.store, tracker.clock, documents, CoroutineScope(Dispatchers.Unconfined))
     private var back: OnBackPressedDispatcherOwner? = null
     val sent = mutableListOf<NavigationEvent>()
 
@@ -36,7 +40,9 @@ class TestScreen(private val compose: ComposeContentTestRule, startTime: String 
 
     fun show(content: @Composable (ScreenServices, (NavigationEvent) -> Unit) -> Unit) = compose.setContent {
         back = LocalOnBackPressedDispatcherOwner.current
-        NextTimeTrackerTheme { content(services) { sent += it } }
+        CompositionLocalProvider(LocalActivityResultRegistryOwner provides pickers) {
+            NextTimeTrackerTheme { content(services) { sent += it } }
+        }
     }
 
     /** The back gesture. To be called on the main thread. */

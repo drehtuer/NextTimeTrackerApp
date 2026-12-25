@@ -24,6 +24,7 @@ class SavedStackTest {
             "day\nrecord EDITING new 100",
             "day\nrecord SLEEPING new",
             "day\nactivity EDITING seven",
+            "day\nsettings\nimport",
         )
 
         for (text in unknown) {

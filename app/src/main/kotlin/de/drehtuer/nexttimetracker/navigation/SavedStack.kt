@@ -3,6 +3,8 @@ package de.drehtuer.nexttimetracker.navigation
 import de.drehtuer.nexttimetracker.domain.Minute
 import de.drehtuer.nexttimetracker.domain.MinuteRange
 import de.drehtuer.nexttimetracker.domain.RecordTarget
+import java.net.URLDecoder
+import java.net.URLEncoder
 import java.time.LocalDate
 
 /** Writes the stack as text for the saved state of the activity, one line for each screen. */
@@ -21,6 +23,8 @@ fun ScreenStack.toText(): String = joinToString("\n") { screen ->
         Screen.ActivityList -> "activities"
         is Screen.ActivityForm -> words("activity", screen.state, screen.activityId)
         Screen.Settings -> "settings"
+        // Encoded, so that no address can contain a space or a line break.
+        is Screen.Import -> words("import", URLEncoder.encode(screen.address, Charsets.UTF_8))
     }
 }
 
@@ -45,6 +49,7 @@ private fun screenOf(line: String): Screen {
         "activities" -> Screen.ActivityList
         "activity" -> Screen.ActivityForm(words.getOrNull(2)?.toLong(), ActivityFormState.valueOf(words[1]))
         "settings" -> Screen.Settings
+        "import" -> Screen.Import(URLDecoder.decode(words[1], Charsets.UTF_8))
         else -> throw IllegalArgumentException("unknown screen: $line")
     }
 }

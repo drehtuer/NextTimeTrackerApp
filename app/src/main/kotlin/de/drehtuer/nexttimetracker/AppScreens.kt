@@ -5,6 +5,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import de.drehtuer.nexttimetracker.activities.ActivityFormScreen
 import de.drehtuer.nexttimetracker.activities.ActivityListScreen
 import de.drehtuer.nexttimetracker.day.DayScreen
+import de.drehtuer.nexttimetracker.importing.ImportScreen
 import de.drehtuer.nexttimetracker.navigation.Navigation
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent
 import de.drehtuer.nexttimetracker.navigation.Screen
@@ -36,6 +37,7 @@ fun AppScreens(services: ScreenServices, navigation: Navigation = rememberNaviga
             Screen.ActivityList -> ActivityListScreen(services, send)
             is Screen.ActivityForm -> ActivityFormScreen(services, screen, send)
             Screen.Settings -> SettingsScreen(services, send)
+            is Screen.Import -> ImportScreen(services, screen, send)
         }
     }
 }

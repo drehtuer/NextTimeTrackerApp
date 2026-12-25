@@ -8,6 +8,9 @@ import java.time.LocalDate
 val DATE: LocalDate = LocalDate.parse("2027-03-01")
 val TIMES = MinuteRange(Minute(100), Minute(130))
 
+/** Harder to save than a real one. */
+const val ADDRESS = "content://files/My backup+1%20ä\n.txt"
+
 /** Every event, with every kind of content. */
 val EVENTS: List<NavigationEvent> = listOf(
     NavigationEvent.ChooseDate(null),
@@ -20,6 +23,7 @@ val EVENTS: List<NavigationEvent> = listOf(
     NavigationEvent.OpenTrack,
     NavigationEvent.OpenActivities,
     NavigationEvent.OpenSettings,
+    NavigationEvent.OpenImport(ADDRESS),
     NavigationEvent.OpenActivity(7),
     NavigationEvent.CreateActivity,
     NavigationEvent.Back(unsaved = false),

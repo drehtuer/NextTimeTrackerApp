@@ -393,7 +393,7 @@ NOTE: Planned in change `add-import-and-export`, not verified against the code y
 The formats belong to SimpleTimeTracker and can change with any of its versions. Readers therefore ignore what they do
 not know, and count a row that they cannot read instead of failing. A file whose first line is `app simple time tracker`
 is a backup; every other one is read as CSV. If that finds neither the header nor a record that can be read, the file is
-of another kind.
+of another kind. So is one that has a zero byte near its start, such as a photo or a video, which is not read any further.
 
 Backup:: UTF-8, one row per line, columns separated by tabs. The first column is the kind of row, the following ones are
 counted from 1. Three kinds are used:
