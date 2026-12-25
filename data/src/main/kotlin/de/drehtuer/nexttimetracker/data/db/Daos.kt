@@ -47,6 +47,9 @@ internal interface RecordDao {
     @Insert
     suspend fun insert(entity: RecordEntity): Long
 
+    @Insert
+    suspend fun insertAll(entities: List<RecordEntity>)
+
     @Update
     suspend fun update(entity: RecordEntity)
 

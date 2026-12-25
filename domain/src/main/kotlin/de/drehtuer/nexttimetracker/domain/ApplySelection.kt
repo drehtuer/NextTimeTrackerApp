@@ -25,6 +25,15 @@ fun endAt(minute: Minute, running: List<TimeRecord>): RecordChanges {
     return RecordChanges(update = kept.map { it.copy(end = minute) }, delete = dropped)
 }
 
+private val ALL_TIME = MinuteRange(Minute(Long.MIN_VALUE), Minute(Long.MAX_VALUE))
+
+/** Everything that is stored, with the pending selection applied. */
+internal suspend fun TrackerReader.wholeSnapshot(): Snapshot {
+    val records = records(ALL_TIME)
+    return Snapshot(activities(), records, records.minOfOrNull { it.start }, settings(), pendingSelection())
+        .withPendingApplied()
+}
+
 /** The snapshot as it is to be shown: with the pending selection already in the records. */
 fun Snapshot.withPendingApplied(): Snapshot {
     val selection = pending ?: return this

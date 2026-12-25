@@ -16,10 +16,10 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 3. Importing and exporting (`:domain`, `:data`)
 
-- [ ] 3.1 Implement `planImport`: matching activities, merging, cutting and all numbers of the preview (design D3); verify with unit tests of the scenarios, and with a randomised test that no existing record changes, that records of the same activity never overlap, and that a second import adds nothing
-- [ ] 3.2 Add `insertRecords` to `TrackerTransaction`, `RoomTrackerStore` and the fake (design D6); verify with a Robolectric test that a failure in the middle writes nothing
-- [ ] 3.3 Implement `Importing` with `plan` and `run` (design D2); verify with unit tests that it settles a pending selection, also when it refuses the plan, refuses a plan that is out of date, and writes activities and records together
-- [ ] 3.4 Implement `Exporting`, with the pending selection applied; verify with unit tests that it leaves the selection pending and leaves out running records
+- [x] 3.1 Implement `planImport`: matching activities, merging, cutting and all numbers of the preview (design D3); verify with unit tests of the scenarios, and with a randomised test that no existing record changes, that records of the same activity never overlap, and that a second import adds nothing
+- [x] 3.2 Add `insertRecords` to `TrackerTransaction`, `RoomTrackerStore` and the fake (design D6); verify with a Robolectric test that a failure in the middle writes nothing
+- [x] 3.3 Implement `Importing` with `plan` and `run` (design D2); verify with unit tests that it settles a pending selection, also when it refuses the plan, refuses a plan that is out of date, and writes activities and records together
+- [x] 3.4 Implement `Exporting`, with the pending selection applied; verify with unit tests that it leaves the selection pending and leaves out running records
 
 ## 4. Import screen (`:app`)
 
