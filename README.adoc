@@ -14,6 +14,9 @@ worked on in link:openspec/changes/[openspec/changes/].
 afterwards.
 * *Private:* the data stays on the phone. The app has no network permission.
 
+When you open an exported CSV file in LibreOffice Calc, tick *Detect special numbers* in the import dialog. Otherwise
+Calc reads the times as text and cannot calculate with them.
+
 Planned as later changes: widgets, statistics, goals that respect the holidays in your calendars, and a backup to
 Nextcloud.
 
