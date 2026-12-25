@@ -79,6 +79,9 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.kotlinx.coroutines.android)
     ksp(libs.hilt.compiler)
+    // Hilt reads the metadata of our classes with this library, but brings a version that does not know Kotlin 2.5 yet
+    // (https://github.com/google/dagger/issues/5415).
+    ksp(libs.kotlin.metadata.jvm)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(testFixtures(project(":domain")))

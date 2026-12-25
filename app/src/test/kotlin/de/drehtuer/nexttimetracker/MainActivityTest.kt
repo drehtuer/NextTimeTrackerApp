@@ -1,6 +1,7 @@
 package de.drehtuer.nexttimetracker
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
@@ -33,19 +34,19 @@ class MainActivityTest {
 
     @Test
     fun `the app starts with today`() {
-        compose.waitUntilExactlyOneExists(hasText("No activities yet"))
+        waitFor(hasText("No activities yet"))
         compose.onNodeWithText("Create activity", useUnmergedTree = true).assertExists()
     }
 
     @Test
     fun `settings survive a restart`() {
-        compose.waitUntilExactlyOneExists(hasContentDescription("Settings"))
+        waitFor(hasContentDescription("Settings"))
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.waitUntilExactlyOneExists(hasText("10 seconds"))
+        waitFor(hasText("10 seconds"))
         compose.onNodeWithText("10 seconds").performClick()
-        compose.waitUntilExactlyOneExists(hasText("10 seconds") and isSelected())
+        waitFor(hasText("10 seconds") and isSelected())
         compose.onNodeWithText("Several activities at a time").performClick()
-        compose.waitUntilExactlyOneExists(hasText("Several activities at a time") and isOn())
+        waitFor(hasText("Several activities at a time") and isOn())
 
         // What a new process would read.
         val reopened = openTrackerStore(ApplicationProvider.getApplicationContext())
@@ -53,8 +54,11 @@ class MainActivityTest {
         assertEquals(Settings(severalActivities = true, undoTime = UndoTime.TEN_SECONDS), stored)
 
         compose.activityRule.scenario.recreate()
-        compose.waitUntilExactlyOneExists(hasText("10 seconds"))
+        waitFor(hasText("10 seconds"))
         compose.onNodeWithText("10 seconds").assertIsSelected()
         compose.onNodeWithText("Several activities at a time").assertIsOn()
     }
+
+    // The real database answers in real time, and on a busy machine that takes longer than the default of one second.
+    private fun waitFor(matcher: SemanticsMatcher) = compose.waitUntilExactlyOneExists(matcher, timeoutMillis = 30_000)
 }
