@@ -279,7 +279,7 @@ An import SHALL NOT change or remove existing records. Imported records SHALL be
 - **THEN** "Reading" is left out
 
 #### Scenario: Import the same file again
-- **WHEN** the user imports a file a second time
+- **WHEN** the user imports a file a second time in the same time zone, everything that the first import added is unchanged, and no record of the file was in the future then
 - **THEN** no record and no activity is added
 
 ### Requirement: Overlaps within the file
