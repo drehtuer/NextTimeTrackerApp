@@ -8,11 +8,11 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 2. Reading and writing files (`:domain`)
 
-- [ ] 2.1 Implement the CSV codec (design D8); verify with unit tests of quotes, commas, line breaks in values, byte order mark, all three line endings, an unclosed quote, and a round trip of special characters
-- [ ] 2.2 Implement reading a backup into `ImportFile` (design D1), including unknown rows, additional and missing columns, records without an activity, and counts of comments and tags, also tags of old files; verify with unit tests of the `data-import` scenarios for backups
-- [ ] 2.3 Implement reading a CSV file into `ImportFile`, with the three time formats, clock changes (design D4) and the time zone as a parameter (design D9); verify with unit tests of the matching scenarios in Europe/Berlin
-- [ ] 2.4 Implement recognising the format; verify with unit tests of a backup, a CSV file with and without a header, an empty file and binary data
-- [ ] 2.5 Implement writing the records as CSV; verify with unit tests of the `data-export` scenarios for content, times and format
+- [x] 2.1 Implement the CSV codec (design D8); verify with unit tests of quotes, commas, line breaks in values, byte order mark, all three line endings, an unclosed quote, and a round trip of special characters
+- [x] 2.2 Implement reading a backup into `ImportFile` (design D1), including unknown rows, additional and missing columns, records without an activity, and counts of comments and tags, also tags of old files; verify with unit tests of the `data-import` scenarios for backups
+- [x] 2.3 Implement reading a CSV file into `ImportFile`, with the three time formats, clock changes (design D4) and the time zone as a parameter (design D9); verify with unit tests of the matching scenarios in Europe/Berlin
+- [x] 2.4 Implement recognising the format; verify with unit tests of a backup, a CSV file with and without a header, an empty file and binary data
+- [x] 2.5 Implement writing the records as CSV; verify with unit tests of the `data-export` scenarios for content, times and format
 
 ## 3. Importing and exporting (`:domain`, `:data`)
 
