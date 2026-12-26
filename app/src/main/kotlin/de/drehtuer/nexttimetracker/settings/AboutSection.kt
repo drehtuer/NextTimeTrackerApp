@@ -55,7 +55,7 @@ private fun Version(version: String) {
     ) {
         Column {
             Text("Version", style = MaterialTheme.typography.bodyLarge)
-            Explanation("Free software, GPL-3.0")
+            Explanation("GPL-3.0")
         }
     }
 }

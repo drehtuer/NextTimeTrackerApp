@@ -9,7 +9,7 @@ The app does not say which version is installed, under which license it is, or w
 - Add a section "About" at the end of the settings, like the one of NextAlarm: the version with the license, and a link to the repository on GitHub.
 - The link opens in the browser. The app itself still has no network permission.
 
-Not in this change: the full text of the license, and a list of the libraries with their licenses.
+Only the name of the license is shown. Its full text is in the repository, which the link opens. A list of the libraries with their licenses is not in this change.
 
 ## Capabilities
 

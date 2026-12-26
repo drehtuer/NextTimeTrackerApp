@@ -58,7 +58,7 @@ class AboutSectionTest {
     fun `the version is the one that was built, with the license`() {
         show()
         compose.onNodeWithText("Version")
-            .assertTextContains("Free software, GPL-3.0")
+            .assertTextContains("GPL-3.0")
             .assertTextContains("${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})")
     }
 
