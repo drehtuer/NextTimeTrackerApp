@@ -109,6 +109,24 @@ class AppScreensTest {
     }
 
     @Test
+    fun `Leave the preview - nothing is imported, also if the file is chosen again`() {
+        screen.documents.add("file", "Work,2027-03-01 09:00:00,2027-03-01 12:00:00")
+        show()
+        screen.click("Settings")
+        val waysBack = listOf({ screen.click("Back") }, { compose.runOnIdle { screen.pressBack() } })
+        for (goBack in waysBack) {
+            compose.onNodeWithText("Import from SimpleTimeTracker").performScrollTo().performClick()
+            compose.runOnIdle { screen.pickers.answer("file") }
+            compose.waitForIdle()
+            screen.shows("Records to add", "New activities", "Work")
+            goBack()
+            screen.shows("Settings", "Import from SimpleTimeTracker")
+            assertEquals(emptyList(), tracker.stored)
+            assertEquals(emptyList(), tracker.store.activities)
+        }
+    }
+
+    @Test
     fun `settings take effect on the next selection`() {
         screen.prepare { addActivities("Travel", "Reading") }
         show()
