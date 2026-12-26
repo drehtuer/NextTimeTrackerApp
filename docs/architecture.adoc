@@ -374,9 +374,6 @@ later can fail.
 
 == Files
 
-NOTE: Planned in change `add-import-and-export`, not compared with real files yet: an archived activity, a mixed colour, an
-emoji as icon, a comment and a tag.
-
 === Read: SimpleTimeTracker
 
 The formats belong to SimpleTimeTracker and can change with any of its versions. Readers therefore ignore what they do

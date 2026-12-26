@@ -110,7 +110,7 @@ While several activities can be tracked at a time, selecting a different activit
 - **AND** undo stops only "Reading", without a record
 
 ### Requirement: Other actions end the undo time
-Changing whether several activities can be tracked, archiving or deleting an activity, or opening the view for a record SHALL first make an open selection count and then be carried out.
+Changing whether several activities can be tracked, archiving or deleting an activity, opening the view for a record, or confirming an import SHALL first make an open selection count and then be carried out.
 
 #### Scenario: Setting changed within the undo time
 - **WHEN** the user selects "Work" and turns on tracking several activities within the undo time
@@ -127,6 +127,10 @@ Changing whether several activities can be tracked, archiving or deleting an act
 #### Scenario: Selected activity deleted within the undo time
 - **WHEN** the user selects "Sport", which has no records, and tries to delete it within the undo time
 - **THEN** "Sport" is running and is not deleted, and the app offers archiving instead
+
+#### Scenario: Import confirmed within the undo time
+- **WHEN** the user selects "Work" and confirms an import within the undo time
+- **THEN** "Work" is running since its selection, the import is carried out and undo is no longer offered
 
 ### Requirement: Times are kept to the minute
 Every start and end SHALL be recorded as a full minute, with the seconds cut off. A record that would start and end in the same minute SHALL NOT be kept.
