@@ -203,7 +203,7 @@ stateDiagram-v2
 | `RecordForm` | Add, change or delete one record | a record, or for a new one its start and end if they are known, otherwise its date
 | `ActivityList` | All activities, including archived ones | nothing
 | `ActivityForm` | Create, change, archive, restore or delete one activity | an activity, or nothing for a new one
-| `Settings` | Several activities at a time, undo time, export, start of an import | nothing
+| `Settings` | Several activities at a time, undo time, export, start of an import, version and license of the app | nothing
 | `Import` | Preview and result of an import | the address of the chosen file
 |===
 
