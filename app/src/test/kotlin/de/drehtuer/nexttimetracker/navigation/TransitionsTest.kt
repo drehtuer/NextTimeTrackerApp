@@ -5,6 +5,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.AskForEffects
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.AskToDelete
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Back
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.ChooseDate
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent.ChoosePeriod
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.CreateActivity
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Deleted
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Discard
@@ -13,6 +14,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenActivity
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenImport
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenRecord
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenSettings
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenStatistics
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenTrack
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Rejected
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Saved
@@ -22,6 +24,7 @@ import de.drehtuer.nexttimetracker.navigation.Screen.Day
 import de.drehtuer.nexttimetracker.navigation.Screen.Import
 import de.drehtuer.nexttimetracker.navigation.Screen.RecordForm
 import de.drehtuer.nexttimetracker.navigation.Screen.Settings
+import de.drehtuer.nexttimetracker.navigation.Screen.Statistics
 import de.drehtuer.nexttimetracker.navigation.Screen.Track
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -52,6 +55,7 @@ class TransitionsTest {
             OpenTrack to listOf(screen, Track),
             OpenActivities to listOf(screen, ActivityList),
             OpenSettings to listOf(screen, Settings),
+            OpenStatistics to listOf(screen, Statistics()),
             CreateActivity to listOf(screen, ActivityForm()),
             back to emptyList(),
             backUnsaved to emptyList(),
@@ -69,6 +73,9 @@ class TransitionsTest {
             back to emptyList(),
             backUnsaved to emptyList(),
         )
+
+        is Statistics -> PERIODS.associate { ChoosePeriod(it) to listOf(Statistics(it)) } +
+            mapOf(back to emptyList(), backUnsaved to emptyList())
 
         Settings -> mapOf(
             OpenImport(ADDRESS) to listOf(Settings, Import(ADDRESS)),
@@ -140,6 +147,7 @@ class TransitionsTest {
 
         assertEquals(setOf(Day(), Day(DATE)), screens.filterIsInstance<Day>().toSet())
         assertTrue(screens.containsAll(listOf(Track, ActivityList, Settings, Import(ADDRESS))))
+        assertEquals(PERIODS.toSet(), screens.filterIsInstance<Statistics>().map { it.period }.toSet())
         val records = screens.filterIsInstance<RecordForm>()
         assertEquals(RecordFormState.entries.toSet(), records.map { it.state }.toSet())
         assertEquals(setOf(RecordTarget.New, stored.target, running.target), records.map { it.target }.toSet())
@@ -175,7 +183,7 @@ class TransitionsTest {
 
     @Test
     fun `a double tap opens a screen only once`() {
-        for (event in listOf(new, OpenTrack, OpenActivities, OpenSettings, CreateActivity)) {
+        for (event in listOf(new, OpenTrack, OpenActivities, OpenSettings, OpenStatistics, CreateActivity)) {
             val once = START.after(event)
             assertEquals(once, once.after(event))
         }

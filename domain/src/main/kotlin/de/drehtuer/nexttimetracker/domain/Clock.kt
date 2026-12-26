@@ -1,6 +1,7 @@
 package de.drehtuer.nexttimetracker.domain
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 
@@ -17,7 +18,9 @@ interface Clock {
     val changes: Flow<ClockReading>
 }
 
-data class ClockReading(val minute: Minute, val zone: ZoneId)
+data class ClockReading(val minute: Minute, val zone: ZoneId) {
+    val date: LocalDate get() = minute.toInstant().atZone(zone).toLocalDate()
+}
 
 /** The time and the time zone in which something happens. */
 data class Moment(val instant: Instant, val zone: ZoneId) {

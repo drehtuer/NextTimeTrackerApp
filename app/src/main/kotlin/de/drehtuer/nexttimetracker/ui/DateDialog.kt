@@ -38,7 +38,7 @@ fun DateDialog(
     onToday: (() -> Unit)? = null,
 ) {
     val state =
-        rememberSaveable(saver = calendarSaver(latest)) { calendarAt(minOf(date, latest).toUtcMillis(), latest) }
+        rememberSaveable(saver = calendarSaver(latest)) { calendarAt(minOf(date, latest), latest) }
     DatePickerDialog(
         onDismissRequest = onCancel,
         confirmButton = {
@@ -74,12 +74,18 @@ fun utcDateOf(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(Zon
 
 /** All texts of the app are English, so the calendar is as well. In the United Kingdom, weeks start on Monday. */
 @OptIn(ExperimentalMaterial3Api::class)
-private fun calendarAt(millis: Long?, latest: LocalDate) = DatePickerState(
+fun calendarAt(
+    date: LocalDate?,
+    latest: LocalDate,
+    shownMonth: LocalDate? = date,
+    canChoose: (LocalDate) -> Boolean = { it <= latest },
+) = DatePickerState(
     locale = Locale.UK,
-    initialSelectedDateMillis = millis,
+    initialSelectedDateMillis = date?.toUtcMillis(),
+    initialDisplayedMonthMillis = shownMonth?.toUtcMillis(),
     yearRange = DatePickerDefaults.YearRange.first..latest.year,
     selectableDates = object : SelectableDates {
-        override fun isSelectableDate(utcTimeMillis: Long) = utcDateOf(utcTimeMillis) <= latest
+        override fun isSelectableDate(utcTimeMillis: Long) = canChoose(utcDateOf(utcTimeMillis))
 
         override fun isSelectableYear(year: Int) = year <= latest.year
     },
@@ -88,5 +94,5 @@ private fun calendarAt(millis: Long?, latest: LocalDate) = DatePickerState(
 @OptIn(ExperimentalMaterial3Api::class)
 private fun calendarSaver(latest: LocalDate) = Saver<DatePickerState, Long>(
     save = { it.selectedDateMillis },
-    restore = { calendarAt(it, latest) },
+    restore = { calendarAt(utcDateOf(it), latest) },
 )

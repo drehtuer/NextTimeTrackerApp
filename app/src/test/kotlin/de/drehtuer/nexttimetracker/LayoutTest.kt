@@ -19,7 +19,10 @@ import de.drehtuer.nexttimetracker.activities.ActivityFormScreen
 import de.drehtuer.nexttimetracker.activities.ActivityListScreen
 import de.drehtuer.nexttimetracker.day.DayScreen
 import de.drehtuer.nexttimetracker.domain.BERLIN
+import de.drehtuer.nexttimetracker.domain.DateRange
 import de.drehtuer.nexttimetracker.domain.NOT_STORED
+import de.drehtuer.nexttimetracker.domain.PeriodChoice
+import de.drehtuer.nexttimetracker.domain.PeriodLength
 import de.drehtuer.nexttimetracker.domain.RecordTarget
 import de.drehtuer.nexttimetracker.domain.Settings
 import de.drehtuer.nexttimetracker.domain.TestTracker
@@ -32,6 +35,8 @@ import de.drehtuer.nexttimetracker.navigation.RecordFormState
 import de.drehtuer.nexttimetracker.navigation.Screen
 import de.drehtuer.nexttimetracker.record.RecordFormScreen
 import de.drehtuer.nexttimetracker.settings.SettingsScreen
+import de.drehtuer.nexttimetracker.statistics.STEP_TAG
+import de.drehtuer.nexttimetracker.statistics.StatisticsScreen
 import de.drehtuer.nexttimetracker.track.TrackScreen
 import de.drehtuer.nexttimetracker.ui.ScreenServices
 import de.drehtuer.nexttimetracker.ui.TestScreen
@@ -216,6 +221,41 @@ private val IMPORTS = listOf(
     Sight("other kind of file", file = "milk, bread") { services, send -> ImportScreen(services, IMPORT, send) },
 )
 
+private fun statistics(
+    name: String,
+    period: PeriodChoice = PeriodChoice.Calendar(PeriodLength.WEEK),
+    prepare: suspend TestTracker.() -> Unit = { usualDay() },
+    then: TestScreen.() -> Unit = {},
+) = Sight(name, prepare, then) { services, send -> StatisticsScreen(services, Screen.Statistics(period), send) }
+
+private val MONTH = PeriodChoice.Calendar(PeriodLength.MONTH)
+
+private val STATISTICS = listOf(
+    statistics("week as bars"),
+    statistics("week as lines") { text("Lines").performScrollTo().performClick() },
+    statistics("month as bars", MONTH),
+    statistics("month as lines", MONTH) { text("Lines").performScrollTo().performClick() },
+    statistics("year", PeriodChoice.Calendar(PeriodLength.YEAR)),
+    statistics("range", PeriodChoice.Range(DateRange(LocalDate.parse("2026-02-10"), LocalDate.parse("2027-02-28")))),
+    statistics("selected day", MONTH) { startingWith("Mon, 1 March").performClick() },
+    statistics("hidden activity") { spoken("Hide Sleep").performScrollTo().performClick() },
+    statistics("everything hidden") {
+        listOf("Sleep", LONG_NAME, "Untracked").forEach {
+            spoken("Hide $it").performScrollTo().performClick()
+        }
+    },
+    statistics("choose a range") { text("Range").performClick() },
+    statistics("last day of a range") {
+        text("Range").performClick()
+        click("Last day: Mon, 1 March")
+    },
+    statistics(
+        "statistics before the first record",
+        PeriodChoice.Calendar(PeriodLength.MONTH, YESTERDAY.minusYears(1)),
+    ),
+    statistics("statistics of nothing", prepare = {}),
+)
+
 /** Measures every screen as it is designed, at the usual and at twice the font size. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class LayoutTest(private val sight: Sight, private val fontScale: Float) {
@@ -255,8 +295,11 @@ class LayoutTest(private val sight: Sight, private val fontScale: Float) {
         val small = nodes(hasClickAction()).filter { node ->
             // The layout, and not the touch bounds, which Compose widens over what is beside them.
             val size = node.layoutInfo
+            // Only the steps of a graph may be narrower: the arrows above the list lead to each of them too.
+            val isStep = node.config.getOrNull(SemanticsProperties.TestTag) == STEP_TAG
+            val smallest = if (isStep) size.height else minOf(size.width, size.height)
             // One pixel less is from rounding, where a width is divided between several targets.
-            minOf(size.width, size.height) < with(size.density) { 48.dp.toPx() } - 1
+            smallest < with(size.density) { 48.dp.toPx() } - 1
         }
         assertEquals(emptyList(), small.map { "${name(it)}: ${it.layoutInfo.width} x ${it.layoutInfo.height} px" })
     }
@@ -303,7 +346,8 @@ class LayoutTest(private val sight: Sight, private val fontScale: Float) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
-        fun parameters(): List<Array<Any>> =
-            (DAYS + ACTIVITIES + RECORDS + IMPORTS).flatMap { sight -> listOf(arrayOf(sight, 1f), arrayOf(sight, 2f)) }
+        fun parameters(): List<Array<Any>> = (DAYS + ACTIVITIES + RECORDS + IMPORTS + STATISTICS).flatMap { sight ->
+            listOf(arrayOf(sight, 1f), arrayOf(sight, 2f))
+        }
     }
 }

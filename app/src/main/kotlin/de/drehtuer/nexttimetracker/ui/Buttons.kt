@@ -31,10 +31,12 @@ fun TextAction(
     @DrawableRes icon: Int? = null,
     colour: Color = MaterialTheme.colorScheme.primary,
     spoken: String = text,
+    enabled: Boolean = true,
 ) {
     TextButton(
         onClick,
         modifier.heightIn(min = 48.dp),
+        enabled,
         colors = ButtonDefaults.textButtonColors(contentColor = colour),
     ) { Label(text, icon, spoken) }
 }

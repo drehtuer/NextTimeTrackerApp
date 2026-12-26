@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,14 +35,13 @@ import androidx.compose.ui.unit.dp
 import de.drehtuer.nexttimetracker.R
 import de.drehtuer.nexttimetracker.domain.Activity
 import de.drehtuer.nexttimetracker.domain.DayTotals
-import de.drehtuer.nexttimetracker.domain.durationText
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent
-import de.drehtuer.nexttimetracker.theme.ActivityColour
-import de.drehtuer.nexttimetracker.theme.LocalDarkTheme
 import de.drehtuer.nexttimetracker.theme.tabular
 import de.drehtuer.nexttimetracker.ui.ActivitySymbol
 import de.drehtuer.nexttimetracker.ui.SideOrBelow
+import de.drehtuer.nexttimetracker.ui.TotalRow
 import de.drehtuer.nexttimetracker.ui.UntrackedSymbol
+import de.drehtuer.nexttimetracker.ui.barPart
 import de.drehtuer.nexttimetracker.ui.dashedBorder
 
 /**
@@ -156,45 +153,10 @@ fun TotalList(totals: DayTotals) {
 }
 
 @Composable
-private fun TotalItem(activity: Activity?, minutes: Long, longest: Long) {
-    val colours = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Symbol(activity, small = true)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SideOrBelow(
-                Modifier.fillMaxWidth(),
-                side = { Text(durationText(minutes), style = MaterialTheme.typography.titleMedium.tabular()) },
-            ) {
-                Text(
-                    activity?.name ?: "Untracked",
-                    color = if (activity == null) colours.onSurfaceVariant else colours.onSurface,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            Box(Modifier.fillMaxWidth().background(colours.surfaceContainerHigh, CircleShape)) {
-                val look = if (activity == null) {
-                    Modifier.dashedBorder(colours.outline, corner = 3.dp, width = 1.dp)
-                } else {
-                    Modifier.background(ActivityColour.of(activity.colour).shade(LocalDarkTheme.current), CircleShape)
-                }
-                Box(Modifier.fillMaxWidth(barPart(minutes, longest)).height(6.dp).then(look))
-            }
-        }
-    }
-}
-
-private const val SHORTEST_BAR = 0.02f
-
-/** Also a time of 0 minutes has a bar that can be seen. */
-fun barPart(minutes: Long, longest: Long): Float =
-    if (longest == 0L) SHORTEST_BAR else (minutes.toFloat() / longest).coerceAtLeast(SHORTEST_BAR)
+private fun TotalItem(activity: Activity?, minutes: Long, longest: Long) =
+    TotalRow(activity, minutes, barPart(minutes, longest), Modifier.semantics(mergeDescendants = true) {})
 
 @Composable
-private fun Symbol(activity: Activity?, small: Boolean = false) {
-    val size = if (small) 32.dp else 40.dp
-    if (activity == null) UntrackedSymbol(size) else ActivitySymbol(activity.colour, activity.icon, size)
+private fun Symbol(activity: Activity?) {
+    if (activity == null) UntrackedSymbol() else ActivitySymbol(activity.colour, activity.icon)
 }

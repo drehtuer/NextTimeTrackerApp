@@ -21,7 +21,7 @@ flowchart LR
         EDIT["RecordEditing"]
         IMP["Importing"]
         EXP["Exporting"]
-        DAY["DayCalculator"]
+        DAY["DayCalculator,<br/>statistics"]
         READ["readers of the<br/>file formats"]
         PORTS["TrackerStore, Clock<br/>(interfaces)"]
     end
@@ -47,8 +47,11 @@ It is a plain JVM module, so the build rejects Android types.
 * `Importing` plans and carries out an import. It does not read the file: the import screen does that with pure functions,
 one for each format. They all give the same model, so nothing else knows where the data came from.
 * `Exporting` gives the finished records as CSV, and says whether there are any. It changes nothing.
-* `DayCalculator` turns a snapshot, a date, a time zone and the current minute into the entries and totals of a day. It is
-a pure function and reads nothing itself.
+* `DayCalculator` turns a snapshot, a date, a time zone and the current minute into the entries and totals of a day, or
+into the totals of any range of days. It is a pure function and reads nothing itself.
+* `statistics` divides a `PeriodChoice` into steps, such as the days of a month, and lets `DayCalculator` count each of
+them. A step is therefore counted by the same rules as the day view. The totals of the period are the sum of its steps.
+It is a pure function too.
 `:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
 the build enforces.
 `:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on
@@ -56,13 +59,15 @@ the build enforces.
 * `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and
 the use cases `Tracking`, `Activities`, `RecordEditing`, `Importing` and `Exporting`. It keeps `TrackerStore` to itself,
 so a screen cannot change data in another way. It also passes on `Documents`, and the `Clock` for the time that is left
-to undo and for the time zone of an import. What the user decided is carried out in a scope that lives as long as the
-app, so leaving a screen does not interrupt it.
+to undo and for the time zone of an import, and `background`, the dispatcher for long calculations. What the user decided
+is carried out in a scope that lives as long as the app, so leaving a screen does not interrupt it.
 * `Documents` reads and writes the files that the user chooses in Android's file picker. It decides nothing about their
 content.
 * The colours and icons of an imported file are matched to the keys of the app by a pure function in `:app`, because
 only `:app` knows the keys.
 * What a screen says is worked out by pure functions, such as `trackRows`. The composables only draw it.
+* The graph is drawn on a canvas. Where its bars, lines, labels and symbols are is worked out by functions without a
+canvas. Above the drawing lies one element for each step, which takes the touches and is what a screen reader reads.
 
 == Time
 
@@ -182,6 +187,7 @@ stateDiagram-v2
     Day --> Settings: 5 open settings
     Day --> ActivityForm: 6 create the first activity
     Day --> [*]: 7 back
+    Day --> Statistics: 19 open statistics
     RecordForm --> Day: 8 close
     Track --> ActivityForm: 9 create activity
     Track --> Day: 10 back
@@ -193,6 +199,8 @@ stateDiagram-v2
     Settings --> Day: 16 back
     Settings --> Import: 17 choose a file to import
     Import --> Settings: 18 close
+    Statistics --> Statistics: 20 choose another period
+    Statistics --> Day: 21 back
 ----
 
 |===
@@ -205,6 +213,7 @@ stateDiagram-v2
 | `ActivityForm` | Create, change, archive, restore or delete one activity | an activity, or nothing for a new one
 | `Settings` | Several activities at a time, undo time, export, start of an import, version and license of the app | nothing
 | `Import` | Preview and result of an import | the address of the chosen file
+| `Statistics` | Graph and totals of a period | the period, at first the current week
 |===
 
 `Navigation` in `:app` knows where the user is. It holds a stack of screens with `Day` at the bottom; the top is the
@@ -218,7 +227,8 @@ next one at its place starts afresh, so a form never shows what was entered in a
 * Back on `Day` leaves the app. The stack is kept in the saved state of the activity, so if Android ends the app in the
 background, it returns to the same screen. A fresh start begins at `Day` with today.
 * `Day` holds "today" as such and not as a date, so it follows midnight, also while the app is in the background. A date
-the user has chosen stays.
+the user has chosen stays. `Statistics` does the same with the current week, month and year. A past period holds its
+first day, and a range both of its days.
 
 *Relation to selecting and undoing:* the two state machines are independent, with one exception: opening `RecordForm` (2)
 sends _settle_. All other changes of screen leave the pending selection alone, so undo is offered on every screen until the
@@ -272,6 +282,19 @@ Saving invalid input changes no state; the form stays in `Editing` and says what
 
 If the record or activity of a form no longer exists, the form says so instead of showing its fields, and can only be
 closed. This is not a state of its own. An open question about effects returns to `Editing` first.
+
+=== Inside the statistics
+
+Only the period is part of the stack. Bars or lines, what is hidden and the selected step are the values of
+`StatisticsView`. They are independent of each other, so they are no state machine; a test runs every event on every
+combination of them. They and the open dialog for a range are in the saved state of the screen: they survive the end of
+the process, but not closing the screen.
+
+* Hidden activities are kept by their ID, also those without time in the shown period, so they stay hidden in the next
+one. A selected step is dropped when the user chooses another period, and ignored if the period no longer has it.
+* The numbers are calculated anew after every change of the data and every minute. As a long range takes a while, this runs
+off the main thread, on the dispatcher `background` of `ScreenServices`. Until the result is there, the screen shows the
+period before with its own numbers, never the new period with old ones.
 
 === Inside the import screen
 

@@ -12,7 +12,9 @@ import de.drehtuer.nexttimetracker.domain.Snapshot
 import de.drehtuer.nexttimetracker.domain.TrackerStore
 import de.drehtuer.nexttimetracker.domain.Tracking
 import de.drehtuer.nexttimetracker.domain.withPendingApplied
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
@@ -22,13 +24,14 @@ import kotlinx.coroutines.launch
 
 /**
  * All that screens can read and do. It keeps the store to itself, so that a screen can only change data through the use
- * cases. [scope] has to live as long as the app and run on the main thread.
+ * cases. [scope] has to live as long as the app and run on the main thread. [background] is for long calculations.
  */
 class ScreenServices(
     private val store: TrackerStore,
     val clock: Clock,
     val documents: Documents,
     private val scope: CoroutineScope,
+    val background: CoroutineDispatcher = Dispatchers.Default,
 ) {
     val tracking = Tracking(store, clock)
     val activities = Activities(store, clock)

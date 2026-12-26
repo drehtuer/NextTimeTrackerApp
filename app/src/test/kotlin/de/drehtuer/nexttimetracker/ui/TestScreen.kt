@@ -6,6 +6,9 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,7 +35,13 @@ class TestScreen(private val compose: ComposeContentTestRule, startTime: String 
     val tracker = TestTracker(startTime)
     val documents = FakeDocuments()
     val pickers = FakePickers()
-    val services = ScreenServices(tracker.store, tracker.clock, documents, CoroutineScope(Dispatchers.Unconfined))
+    val services = ScreenServices(
+        tracker.store,
+        tracker.clock,
+        documents,
+        CoroutineScope(Dispatchers.Unconfined),
+        background = Dispatchers.Unconfined,
+    )
     private var back: OnBackPressedDispatcherOwner? = null
     val sent = mutableListOf<NavigationEvent>()
 
@@ -74,6 +83,17 @@ class TestScreen(private val compose: ComposeContentTestRule, startTime: String 
     fun text(text: String): SemanticsNodeInteraction = compose.onNodeWithText(text, useUnmergedTree = true)
 
     fun spoken(label: String): SemanticsNodeInteraction = compose.onNodeWithContentDescription(label)
+
+    /** For what is read aloud with a longer text, of which only the beginning matters. */
+    fun startingWith(label: String): SemanticsNodeInteraction = compose.onNode(
+        SemanticsMatcher("is read as '$label…'") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription)?.any {
+                it.startsWith("$label.") ||
+                    it.startsWith("$label,")
+            } ==
+                true
+        },
+    )
 
     fun shows(vararg texts: String) = texts.forEach { text(it).assertIsDisplayed() }
 

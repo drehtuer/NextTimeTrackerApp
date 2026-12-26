@@ -72,8 +72,6 @@ fun shownDate(date: LocalDate?, now: ClockReading): LocalDate {
     return if (date == null || date > today) today else date
 }
 
-private val ClockReading.date: LocalDate get() = minute.toInstant().atZone(zone).toLocalDate()
-
 /** [shown] has the pending selection applied, and covers the day of [date]. */
 fun dayModel(shown: Snapshot, date: LocalDate, now: ClockReading): DayModel {
     val first = shown.firstStart

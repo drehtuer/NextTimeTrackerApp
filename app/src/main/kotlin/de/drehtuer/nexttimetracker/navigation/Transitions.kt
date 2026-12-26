@@ -5,6 +5,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.AskForEffects
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.AskToDelete
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Back
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.ChooseDate
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent.ChoosePeriod
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.CreateActivity
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Deleted
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Discard
@@ -13,6 +14,7 @@ import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenActivity
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenImport
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenRecord
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenSettings
+import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenStatistics
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.OpenTrack
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Rejected
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent.Saved
@@ -48,6 +50,13 @@ private fun Screen.on(event: NavigationEvent): Step = when (this) {
     Screen.Track -> if (event == CreateActivity) Step.Open(Screen.ActivityForm()) else closeOnBack(event)
     is Screen.RecordForm -> on(event)
     Screen.ActivityList -> onActivityList(event)
+    is Screen.Statistics -> if (event is ChoosePeriod) {
+        Step.Become(
+            Screen.Statistics(event.period),
+        )
+    } else {
+        closeOnBack(event)
+    }
     is Screen.ActivityForm -> on(event)
     Screen.Settings -> if (event is OpenImport) Step.Open(Screen.Import(event.address)) else closeOnBack(event)
     is Screen.Import -> closeOnBack(event)
@@ -61,6 +70,7 @@ private fun onDay(event: NavigationEvent): Step = when (event) {
     OpenTrack -> Step.Open(Screen.Track)
     OpenActivities -> Step.Open(Screen.ActivityList)
     OpenSettings -> Step.Open(Screen.Settings)
+    OpenStatistics -> Step.Open(Screen.Statistics())
     CreateActivity -> Step.Open(Screen.ActivityForm())
     else -> closeOnBack(event)
 }

@@ -12,6 +12,7 @@ import de.drehtuer.nexttimetracker.navigation.Screen
 import de.drehtuer.nexttimetracker.navigation.rememberNavigation
 import de.drehtuer.nexttimetracker.record.RecordFormScreen
 import de.drehtuer.nexttimetracker.settings.SettingsScreen
+import de.drehtuer.nexttimetracker.statistics.StatisticsScreen
 import de.drehtuer.nexttimetracker.track.TrackScreen
 import de.drehtuer.nexttimetracker.ui.ScreenServices
 
@@ -36,6 +37,7 @@ fun AppScreens(services: ScreenServices, navigation: Navigation = rememberNaviga
             is Screen.RecordForm -> RecordFormScreen(services, screen, send)
             Screen.ActivityList -> ActivityListScreen(services, send)
             is Screen.ActivityForm -> ActivityFormScreen(services, screen, send)
+            is Screen.Statistics -> StatisticsScreen(services, screen, send)
             Screen.Settings -> SettingsScreen(services, send)
             is Screen.Import -> ImportScreen(services, screen, send)
         }

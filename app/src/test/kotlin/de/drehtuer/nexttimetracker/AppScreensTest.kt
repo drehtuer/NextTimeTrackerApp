@@ -1,5 +1,6 @@
 package de.drehtuer.nexttimetracker
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -44,7 +45,7 @@ class AppScreensTest {
             repeat(count) {
                 val start = minute("2027-03-01T12:${10 + it}")
                 val end = minute("2027-03-01T12:${11 + it}")
-                insertRecord(TimeRecord(NOT_STORED, activities()[it % 2].id, start, end, BERLIN))
+                insertRecord(TimeRecord(NOT_STORED, activities()[it % activities().size].id, start, end, BERLIN))
             }
         }
     }
@@ -91,6 +92,32 @@ class AppScreensTest {
         screen.shows("New record")
         screen.click("Back")
         screen.shows("Today", "Nothing tracked yet")
+
+        screen.click("Statistics")
+        screen.shows("Nothing tracked yet", "Once you track something, you see here how your time changes.")
+        screen.click("Back")
+        screen.shows("Today", "Start")
+    }
+
+    @Test
+    fun `From a past day - the statistics lead back to it, and start afresh the next time`() {
+        screen.prepare { addActivities("Work") }
+        manyRecords(2)
+        show()
+        screen.click("Previous day")
+        choose("Totals")
+        screen.click("Statistics")
+        screen.shows("1 – 7 March", "Whole week")
+        choose("Lines")
+        choose("Month")
+        screen.click("Hide Work")
+        screen.shows("March", "Show all")
+        screen.click("Back")
+        screen.shows("Yesterday")
+        screen.click("Statistics")
+        compose.onNodeWithText("Bars").assertIsSelected()
+        screen.shows("Whole week")
+        screen.hides("Show all")
     }
 
     @Test
@@ -211,5 +238,23 @@ class AppScreensTest {
         screen.shows("Edit activity", "Job")
         screen.click("Save")
         screen.shows("Activities", "Job")
+    }
+
+    @Test
+    fun `the statistics stay as they were after the end of the process`() {
+        screen.prepare { addActivities("Work") }
+        manyRecords(2)
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent { NextTimeTrackerTheme { AppScreens(screen.services) } }
+        screen.click("Statistics")
+        choose("Month")
+        choose("Lines")
+        screen.click("Hide Untracked")
+        screen.startingWith("Mon, 1 March").performClick()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Month").assertIsSelected()
+        compose.onNodeWithText("Lines").assertIsSelected()
+        screen.shows("Mon, 1 March", "Show all")
+        screen.spoken("Show Untracked").assertIsDisplayed()
     }
 }

@@ -1,7 +1,10 @@
 package de.drehtuer.nexttimetracker.navigation
 
+import de.drehtuer.nexttimetracker.domain.DateRange
 import de.drehtuer.nexttimetracker.domain.Minute
 import de.drehtuer.nexttimetracker.domain.MinuteRange
+import de.drehtuer.nexttimetracker.domain.PeriodChoice
+import de.drehtuer.nexttimetracker.domain.PeriodLength
 import de.drehtuer.nexttimetracker.domain.RecordTarget
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -22,6 +25,7 @@ fun ScreenStack.toText(): String = joinToString("\n") { screen ->
         )
         Screen.ActivityList -> "activities"
         is Screen.ActivityForm -> words("activity", screen.state, screen.activityId)
+        is Screen.Statistics -> words("statistics", screen.period.words())
         Screen.Settings -> "settings"
         // Encoded, so that no address can contain a space or a line break.
         is Screen.Import -> words("import", URLEncoder.encode(screen.address, Charsets.UTF_8))
@@ -36,6 +40,13 @@ private fun RecordTarget.words(): String = when (this) {
     is RecordTarget.RunningOf -> words("running", activityId)
 }
 
+private fun PeriodChoice.words(): String = when (this) {
+    is PeriodChoice.Calendar -> words(length, date)
+    is PeriodChoice.Range -> words(RANGE, days.first, days.last)
+}
+
+private const val RANGE = "range"
+
 /** The stack that [text] was written from, or [START] if another version of the app wrote something unknown. */
 fun stackOf(text: String): ScreenStack =
     runCatching { text.lines().map(::screenOf) }.getOrNull()?.takeIf { it.first() is Screen.Day } ?: START
@@ -48,10 +59,17 @@ private fun screenOf(line: String): Screen {
         "record" -> recordFormOf(RecordFormState.valueOf(words[1]), words.drop(2))
         "activities" -> Screen.ActivityList
         "activity" -> Screen.ActivityForm(words.getOrNull(2)?.toLong(), ActivityFormState.valueOf(words[1]))
+        "statistics" -> Screen.Statistics(periodOf(words.drop(1)))
         "settings" -> Screen.Settings
         "import" -> Screen.Import(URLDecoder.decode(words[1], Charsets.UTF_8))
         else -> throw IllegalArgumentException("unknown screen: $line")
     }
+}
+
+private fun periodOf(words: List<String>): PeriodChoice = if (words[0] == RANGE) {
+    PeriodChoice.Range(DateRange(LocalDate.parse(words[1]), LocalDate.parse(words[2])))
+} else {
+    PeriodChoice.Calendar(PeriodLength.valueOf(words[0]), words.getOrNull(1)?.let(LocalDate::parse))
 }
 
 private fun recordFormOf(state: RecordFormState, words: List<String>): Screen.RecordForm = when (words[0]) {
