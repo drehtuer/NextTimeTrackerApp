@@ -33,6 +33,8 @@ android {
 
     buildFeatures {
         compose = true
+        // The settings show the version.
+        buildConfig = true
     }
 
     // The signing keys all apps share: "Android signing keys" in https://github.com/drehtuer/ansible-github. They are

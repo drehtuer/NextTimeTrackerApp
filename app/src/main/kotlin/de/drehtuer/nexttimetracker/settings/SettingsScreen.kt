@@ -53,6 +53,9 @@ fun SettingsScreen(services: ScreenServices, send: (NavigationEvent) -> Unit) {
             HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             SectionLabel("Data", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             DataSection(shown, services, send)
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            SectionLabel("About", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            AboutSection()
         }
     }
 }

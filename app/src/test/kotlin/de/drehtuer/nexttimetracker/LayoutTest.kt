@@ -1,6 +1,9 @@
 package de.drehtuer.nexttimetracker
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -131,6 +134,15 @@ private val ACTIVITIES = listOf(
             pickers.answer("file")
         },
     ) { services, send -> SettingsScreen(services, send) },
+    Sight(
+        "settings without a browser",
+        then = { text("Source code").performScrollTo().performClick() },
+    ) { services, send ->
+        val none = object : UriHandler {
+            override fun openUri(uri: String) = throw IllegalArgumentException(uri)
+        }
+        CompositionLocalProvider(LocalUriHandler provides none) { SettingsScreen(services, send) }
+    },
 )
 
 private val RECORDS = listOf(
