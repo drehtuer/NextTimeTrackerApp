@@ -4,7 +4,7 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 1. File formats
 
-- [ ] 1.1 (owner) (device) Write a backup and a CSV file with SimpleTimeTracker; verify that their structure matches `docs/architecture.adoc`, "Files", also for an archived activity, a mixed colour, an emoji as icon, a comment and a tag, and correct the document if it does not. The files hold private data and are not added to the repository
+- [x] 1.1 (owner) (device) Write a backup and a CSV file with SimpleTimeTracker; verify that their structure matches `docs/architecture.adoc`, "Files", also for an archived activity, a mixed colour, an emoji as icon, a comment and a tag, and correct the document if it does not. The files hold private data and are not added to the repository. Checked with files of version 1.62: everything matches, also a mixed colour (as the start of a gradient), a comment and a tag. An archived activity and an emoji as icon of an activity were in no real file; the owner accepted a comparison with the source code of version 1.63 instead, which matches
 
 ## 2. Reading and writing files (`:domain`)
 
