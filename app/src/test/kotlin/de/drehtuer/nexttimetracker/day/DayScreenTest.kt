@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,6 +18,7 @@ import de.drehtuer.nexttimetracker.domain.TimeRecord
 import de.drehtuer.nexttimetracker.domain.minute
 import de.drehtuer.nexttimetracker.navigation.NavigationEvent
 import de.drehtuer.nexttimetracker.navigation.Screen
+import de.drehtuer.nexttimetracker.theme.NextTimeTrackerTheme
 import de.drehtuer.nexttimetracker.ui.TestScreen
 import java.time.Duration
 import java.time.LocalDate
@@ -147,11 +149,12 @@ class DayScreenTest {
     fun `every button leads to its screen`() {
         usualDay()
         screen.show { services, send -> DayScreen(services, Screen.Day(), send) }
-        listOf("Activities", "Settings", "Add a record", "Switch").forEach(screen::click)
+        listOf("Activities", "Settings", "Statistics", "Add a record", "Switch").forEach(screen::click)
         assertEquals(
             listOf(
                 NavigationEvent.OpenActivities,
                 NavigationEvent.OpenSettings,
+                NavigationEvent.OpenStatistics,
                 NavigationEvent.OpenRecord(RecordTarget.New, date = LocalDate.parse(TestTracker.DATE)),
                 NavigationEvent.OpenTrack,
             ),
@@ -186,6 +189,21 @@ class DayScreenTest {
         screen.click("Today")
         screen.hides("Choose a day")
         screen.shows("Today")
+    }
+
+    @Test
+    fun `an open calendar keeps the picked day after the end of the process`() {
+        usualDay()
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            NextTimeTrackerTheme { DayScreen(screen.services, Screen.Day()) { screen.sent += it } }
+        }
+        screen.click("Today, Mon, 1 March. Choose a date")
+        screen.click("Change to previous month")
+        compose.onNode(hasText("15 February 2027", substring = true)).performClick()
+        restoration.emulateSavedInstanceStateRestore()
+        screen.click("Show day")
+        assertEquals(NavigationEvent.ChooseDate(LocalDate.parse("2027-02-15")), screen.sent.single())
     }
 
     @Test

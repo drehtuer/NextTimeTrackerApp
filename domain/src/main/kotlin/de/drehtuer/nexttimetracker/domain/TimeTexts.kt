@@ -29,14 +29,14 @@ fun dateText(date: LocalDate, today: LocalDate): String = dateWithYear("EEE, d M
 private fun dateWithYear(pattern: String, date: LocalDate, today: LocalDate) =
     date.format(if (date.year == today.year) pattern else "$pattern yyyy")
 
-/** A duration such as "45 min", "3 h" or "1 h 15 min". */
+/** A duration such as "45 min", "3 h", "1 h 15 min" or "2,190 h". */
 fun durationText(minutes: Long): String {
-    val hours = minutes / MINUTES_PER_HOUR
+    val hours = "%,d h".format(Locale.ENGLISH, minutes / MINUTES_PER_HOUR)
     val rest = minutes % MINUTES_PER_HOUR
     return when {
-        hours == 0L -> "$rest min"
-        rest == 0L -> "$hours h"
-        else -> "$hours h $rest min"
+        minutes < MINUTES_PER_HOUR -> "$rest min"
+        rest == 0L -> hours
+        else -> "$hours $rest min"
     }
 }
 

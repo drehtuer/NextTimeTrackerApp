@@ -86,17 +86,20 @@ fun rangeChoice(first: LocalDate, last: LocalDate, today: LocalDate): PeriodChoi
 private fun calendarPeriod(length: PeriodLength, date: LocalDate, today: LocalDate) =
     PeriodChoice.Calendar(length, date.takeIf { it < length.unit.around(today).first })
 
+/** What the graph divides the period into. */
+val PeriodChoice.step: CalendarUnit
+    get() = when (this) {
+        is PeriodChoice.Calendar -> length.step
+        is PeriodChoice.Range -> stepOfRange(days)
+    }
+
 /** One step of the graph. It is not [whole] if a part of its week, month or year is outside of the period. */
 data class PeriodStep(val days: DateRange, val whole: Boolean)
 
 /** Divides the period into the steps of its graph, in order. */
 fun PeriodChoice.steps(today: LocalDate): List<PeriodStep> {
     val period = days(today)
-    val unit = when (this) {
-        is PeriodChoice.Calendar -> length.step
-        is PeriodChoice.Range -> stepOfRange(days)
-    }
-    return generateSequence(unit.around(period.first)) { unit.around(it.last.plusDays(1)) }
+    return generateSequence(step.around(period.first)) { step.around(it.last.plusDays(1)) }
         .takeWhile { it.first <= period.last }
         .map { PeriodStep(DateRange(maxOf(it.first, period.first), minOf(it.last, period.last)), it.isWithin(period)) }
         .toList()

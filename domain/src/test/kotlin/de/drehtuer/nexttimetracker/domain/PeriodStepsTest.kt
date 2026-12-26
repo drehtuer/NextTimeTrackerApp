@@ -31,6 +31,14 @@ class PeriodStepsTest {
     }
 
     @Test
+    fun `what a period is divided into`() {
+        assertEquals(CalendarUnit.DAY, calendar(PeriodLength.WEEK, "2027-03-03").step)
+        assertEquals(CalendarUnit.DAY, calendar(PeriodLength.MONTH, "2027-03-03").step)
+        assertEquals(CalendarUnit.MONTH, calendar(PeriodLength.YEAR, "2027-03-03").step)
+        assertEquals(CalendarUnit.WEEK, range("2026-02-10", "2026-06-03").step)
+    }
+
+    @Test
     fun `Range of one day`() {
         assertEquals(1 to CalendarUnit.DAY, range("2027-02-10", "2027-02-10").division())
     }

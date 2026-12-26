@@ -12,7 +12,7 @@ The day view shows where one day went, but not how time changes over weeks and m
 - Each activity can be hidden from the graph and shown again. "Untracked" is treated the same way.
 - The user moves to the previous and next period, as on the day view.
 
-The look and the wording come from Claude Design, based on `design-handover.md` in this change. They are added to the specs before the screen is built.
+The look and the wording come from the design in `handoff/`, which answers `design-handover.md`. Both are in the specs of this change.
 
 Not in this change: targets and badges, subtracting holidays and vacations, averages, comparing two periods in one graph, exporting a graph, and a widget.
 
@@ -24,7 +24,8 @@ Not in this change: targets and badges, subtracting holidays and vacations, aver
 
 ### Modified Capabilities
 
-- `visual-design`: activity colours are also used in the graph. The components of the new screen are added once the design is there.
+- `visual-design`: activity colours are also used in the graph. The components of the new screen are added, with an exception from the size of touch targets for the steps of the graph.
+- `day-view`: a way to the statistics.
 
 ## Impact
 

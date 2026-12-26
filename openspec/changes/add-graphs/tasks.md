@@ -4,8 +4,8 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 1. Design
 
-- [ ] 1.1 (owner) Hand `design-handover.md` to Claude Design and put the result into `handoff/` in this change; verify that every ID and every question in the handover has an answer
-- [ ] 1.2 Add the handoff to the specs: components and values to `visual-design`, wording and spoken labels to `statistics`, the way to the statistics also to `day-view` and its table of spoken labels; verify with `openspec validate add-graphs --strict`, and that the specs are complete without the mock-ups
+- [x] 1.1 (owner) Hand `design-handover.md` to Claude Design and put the result into `handoff/` in this change; verify that every ID and every question in the handover has an answer
+- [x] 1.2 Add the handoff to the specs: components and values to `visual-design`, wording and spoken labels to `statistics`, the way to the statistics also to `day-view` and its table of spoken labels; verify with `openspec validate add-graphs --strict`, and that the specs are complete without the mock-ups
 
 ## 2. Calculation (`:domain`)
 
@@ -20,25 +20,25 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 
 ## 4. Model of the screen (`:app`)
 
-- [ ] 4.1 Implement the scale (design D5); verify with unit tests of 0, 1 minute, both sides of every change of the interval, and several years
-- [ ] 4.2 Implement `StatisticsModel` with texts, hidden activities, the selected step and the empty states; verify with a test for every combination of shown, hidden and selected with every event, and that a selected step is dropped when the period changes
+- [x] 4.1 Implement the scale (design D5); verify with unit tests of 0, 1 minute, both sides of every change of the interval, and several years
+- [x] 4.2 Implement `StatisticsModel` with texts, hidden activities, the selected step and its neighbours, the labels of the steps and the empty states; verify with a test for every combination of shown, hidden and selected with every event, and that a selected step is dropped when the period changes
 
 ## 5. Screen (`:app`)
 
-- [ ] 5.1 Draw the bars and lines with an element for each step (design D4); verify with Compose tests of selecting a step, steps in the future, incomplete steps, and what the screen reader gets
-- [ ] 5.2 Implement the screen with the choice of the period, the graph and the list, calculated off the main thread (design D6), and the way to it from the day view; verify with Compose tests of the remaining scenarios of `statistics`, of the saved state, and with the existing layout tests at 200 % font size and for touch targets
+- [x] 5.1 Draw the bars and lines with an element for each step (design D4), and copy the icons from `handoff/`; verify with unit tests of the places of the symbols at the end of the lines, and with Compose tests of selecting a step, steps in the future, incomplete steps, and what the screen reader gets
+- [x] 5.2 Implement the screen with the choice of the period and the dialog for a range, the graph and the list, calculated off the main thread (design D6), and the way to it from the day view; verify with Compose tests of the remaining scenarios of `statistics`, of the saved state, and with the existing layout tests at 200 % font size and for touch targets
 
 ## 6. Documentation
 
-- [ ] 6.1 Describe the statistics in `docs/architecture.adoc`: building blocks, the transitions and the period in the stack; verify that it renders without a warning and matches the tests of the transitions
-- [ ] 6.2 Remove statistics from the planned changes in `README.adoc` and name them in the status; verify that it renders without a warning
+- [x] 6.1 Describe the statistics in `docs/architecture.adoc`: building blocks, the transitions and the period in the stack; verify that it renders without a warning and matches the tests of the transitions
+- [x] 6.2 Remove statistics from the planned changes in `README.adoc` and name them in the status; verify that it renders without a warning
 
 ## 7. Checks on the phone
 
-- [ ] 7.1 (device) Compare a week with the totals of its seven days in the day view; verify that every time agrees
-- [ ] 7.2 (device) Show a range over all imported records; verify that the screen stays responsive, and note the time it takes
-- [ ] 7.3 (owner) (device) Compare a month with SimpleTimeTracker; verify that the totals agree
-- [ ] 7.4 (device) Use the screen with TalkBack and at a font size of 200 %; verify that every step and every activity can be reached
+- [x] 7.1 (device) Compare a week with the totals of its seven days in the day view; verify that every time agrees
+- [x] 7.2 (device) Show a range over all imported records; verify that the screen stays responsive, and note the time it takes (2,043 imported records from 17 months: the last frame is drawn about 0.25 s after the first, and no frame takes longer than 61 ms, in a debug build)
+- [x] 7.3 (owner) (device) Compare a month with SimpleTimeTracker; verify that the totals agree (November 2026 agrees to the minute; in October, overlapping records of the same activity are counted once)
+- [x] 7.4 (device) Use the screen with TalkBack and at a font size of 200 %; verify that every step and every activity can be reached
 
 ## Workflow follow-up
 

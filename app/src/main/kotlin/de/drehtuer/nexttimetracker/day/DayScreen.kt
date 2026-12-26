@@ -1,20 +1,13 @@
 package de.drehtuer.nexttimetracker.day
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.drehtuer.nexttimetracker.R
@@ -47,9 +34,11 @@ import de.drehtuer.nexttimetracker.ui.FilledAction
 import de.drehtuer.nexttimetracker.ui.NoActivitiesYet
 import de.drehtuer.nexttimetracker.ui.ScreenFrame
 import de.drehtuer.nexttimetracker.ui.ScreenServices
+import de.drehtuer.nexttimetracker.ui.Segments
 import de.drehtuer.nexttimetracker.ui.SideOrBelow
 import de.drehtuer.nexttimetracker.ui.SymbolButton
 import de.drehtuer.nexttimetracker.ui.TextAction
+import de.drehtuer.nexttimetracker.ui.TimeName
 import de.drehtuer.nexttimetracker.ui.UntrackedSymbol
 import de.drehtuer.nexttimetracker.ui.undoBarFor
 import kotlinx.coroutines.flow.map
@@ -142,7 +131,13 @@ private fun DayBar(day: DayModel, onChooseDate: () -> Unit, send: (NavigationEve
                 { send(day.choose(day.date.minusDays(1))) },
                 enabled = hasActivities,
             )
-            DateButton(day, onChooseDate, Modifier.weight(1f))
+            TimeName(
+                day.name,
+                day.dateText,
+                spoken = "${day.name}, ${day.dateText}. Choose a date",
+                Modifier.weight(1f),
+                onChooseDate,
+            )
             SymbolButton(
                 R.drawable.ic_chevron_right,
                 "Next day",
@@ -153,39 +148,7 @@ private fun DayBar(day: DayModel, onChooseDate: () -> Unit, send: (NavigationEve
     }
 }
 
-@Composable
-private fun DateButton(day: DayModel, onClick: () -> Unit, modifier: Modifier) {
-    Box(
-        modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            Modifier.clearAndSetSemantics {
-                contentDescription = "${day.name}, ${day.dateText}. Choose a date"
-                heading()
-            },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(day.name, style = MaterialTheme.typography.titleLarge)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val colour = MaterialTheme.colorScheme.onSurfaceVariant
-                Text(
-                    day.dateText,
-                    Modifier.weight(1f, fill = false),
-                    color = colour,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Icon(painterResource(R.drawable.ic_expand), null, Modifier.size(20.dp), tint = colour)
-            }
-        }
-    }
-}
-
-/** Switches between entries and totals, and adds a record. */
+/** Switches between entries and totals, opens the statistics, and adds a record. */
 @Composable
 private fun ViewBar(
     day: DayModel,
@@ -197,28 +160,18 @@ private fun ViewBar(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 12.dp),
         below = Below.END,
         side = {
-            TextAction(
-                "Add",
-                { send(NavigationEvent.OpenRecord(RecordTarget.New, date = day.date)) },
-                icon = R.drawable.ic_add,
-                spoken = "Add a record",
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SymbolButton(R.drawable.ic_statistics, "Statistics", { send(NavigationEvent.OpenStatistics) })
+                TextAction(
+                    "Add",
+                    { send(NavigationEvent.OpenRecord(RecordTarget.New, date = day.date)) },
+                    icon = R.drawable.ic_add,
+                    spoken = "Add a record",
+                )
+            }
         },
     ) {
-        SingleChoiceSegmentedButtonRow {
-            listOf("Entries" to false, "Totals" to true).forEachIndexed { index, (name, totals) ->
-                SegmentedButton(
-                    selected = totals == showsTotals,
-                    onClick = { onShowTotals(totals) },
-                    shape = SegmentedButtonDefaults.itemShape(index, count = 2),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) { Text(name, maxLines = 1) }
-            }
-        }
+        Segments(listOf("Entries", "Totals"), selected = if (showsTotals) 1 else 0, { onShowTotals(it == 1) })
     }
 }
 

@@ -56,19 +56,27 @@ fun Modifier.dashedBorder(colour: Color, corner: Dp, width: Dp = 2.dp): Modifier
     )
 }
 
-/** The icon of an activity on its colour. Always next to its name, so a screen reader skips it. */
+/**
+ * The icon of an activity on its colour, or without its colour if [isMuted]. Always next to its name, so a screen
+ * reader skips it.
+ */
 @Composable
-fun ActivitySymbol(colour: String, icon: String, size: Dp = 40.dp) {
+fun ActivitySymbol(colour: String, icon: String, size: Dp = 40.dp, isMuted: Boolean = false) {
     val dark = LocalDarkTheme.current
+    val colours = MaterialTheme.colorScheme
     Box(
-        Modifier.size(size).background(ActivityColour.of(colour).shade(dark), CircleShape),
+        Modifier.size(size)
+            .background(
+                if (isMuted) colours.surfaceContainerHigh else ActivityColour.of(colour).shade(dark),
+                CircleShape,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painterResource(ActivityIcon.of(icon).drawable),
             contentDescription = null,
             Modifier.size(size * ICON_PART),
-            tint = ActivityColour.content(dark),
+            tint = if (isMuted) colours.onSurfaceVariant else ActivityColour.content(dark),
         )
     }
 }

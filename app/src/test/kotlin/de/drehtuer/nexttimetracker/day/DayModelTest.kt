@@ -154,12 +154,4 @@ class DayModelTest {
         tracker.waitForUndo()
         assertEquals("Travel and 1 more", model().running?.text)
     }
-
-    @Test
-    fun `every bar can be seen`() {
-        assertEquals(1f, barPart(40, 40))
-        assertEquals(0.5f, barPart(20, 40))
-        assertEquals(0.02f, barPart(0, 40))
-        assertEquals(0.02f, barPart(0, 0))
-    }
 }

@@ -17,6 +17,9 @@ class TimeTextsTest {
         assertEquals("3 h", durationText(180))
         assertEquals("1 h 15 min", durationText(75))
         assertEquals("25 h", durationText(1500))
+        assertEquals("999 h 59 min", durationText(59_999))
+        assertEquals("1,000 h", durationText(60_000))
+        assertEquals("2,825 h 6 min", durationText(169_506))
     }
 
     @Test

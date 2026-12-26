@@ -7,7 +7,7 @@ See `proposal.md` for the motivation. What shapes the approach:
 - `DayCalculator` already derives entries, untracked time and totals of a day, and handles clock changes, overlaps and the pending selection. It is limited to one date.
 - `TrackerStore.observe` gives the records of any range, so a year needs no new query.
 - `Navigation` holds the date of `Day` in the stack. "Today" is stored as such, so that it follows midnight.
-- The look is open until Claude Design has answered `design-handover.md`. Everything here holds whatever the look is.
+- The look and the wording were decided in `handoff/`. The specs contain them and are what counts.
 
 ## Goals / Non-Goals
 
@@ -63,7 +63,7 @@ stateDiagram-v2
 
 ### D4: Drawn with Compose, without a chart library
 
-The graph is drawn on a Compose `Canvas` from a model with finished heights between 0 and 1. The scale is a pure function. Each step is a semantics node of its own, above the canvas, for touch and for the screen reader.
+The graph is drawn on a Compose `Canvas` from a model with finished heights between 0 and 1. The scale is a pure function. Each step is a semantics node of its own, above the canvas, for touch and for the screen reader. Which step labels fit, and where the symbols at the end of the lines go, are pure functions of measured sizes.
 
 *Alternative:* Vico, the usual library for Compose, is under Apache 2.0. It would bring its own model, theme and accessibility, which would have to be adapted to the spec, and a further dependency to verify, for two simple kinds of graph.
 
@@ -77,8 +77,7 @@ The current period is calculated anew every minute and after every change. A lon
 
 ## Risks / Trade-offs
 
-- [Up to 12 colours, and two activities can have the same one] → The handover asks for a way to tell them apart that does not depend on colour; selecting a step and showing a single activity help in any case.
-- [31 steps in the width of a phone are about 10 dp each, less than a touch target of 48 dp] → The handover asks for a way to select a step that keeps to the 48 dp, such as dragging over the graph or arrows. The answer may need an exception in the spec, which is then stated there.
+- [Up to 12 colours, and two activities can have the same one] → Gaps and a fixed order in the bars, symbols at the end of the lines, and showing a single activity. Twelve lines in a month stay crowded.
+- [31 steps in the width of a phone are about 10 dp each, less than a touch target of 48 dp] → The nearest step is selected, and arrows of 48 dp reach every step. `visual-design` states the exception.
 - [Many years of records] → D6, and a check on the phone with imported data.
-- [The design changes the behaviour] → The specs are updated from the handoff before anything visible is built; the groups for `:domain` and navigation do not depend on it.
 - [Incomplete steps look like a decline] → They are marked, see the spec.

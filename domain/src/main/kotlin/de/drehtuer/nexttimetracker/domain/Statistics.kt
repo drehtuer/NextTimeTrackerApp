@@ -21,10 +21,9 @@ data class StatisticsStep(
  * period. The pending selection is applied here.
  */
 fun statistics(snapshot: Snapshot, choice: PeriodChoice, now: ClockReading): Statistics {
-    val today = now.minute.toInstant().atZone(now.zone).toLocalDate()
     val shown = snapshot.withPendingApplied()
-    val steps = choice.steps(today).map { statisticsStep(it, shown, now) }
-    return Statistics(choice.days(today), steps, sumOf(steps.mapNotNull { it.totals }))
+    val steps = choice.steps(now.date).map { statisticsStep(it, shown, now) }
+    return Statistics(choice.days(now.date), steps, sumOf(steps.mapNotNull { it.totals }))
 }
 
 private fun statisticsStep(step: PeriodStep, shown: Snapshot, now: ClockReading): StatisticsStep {
