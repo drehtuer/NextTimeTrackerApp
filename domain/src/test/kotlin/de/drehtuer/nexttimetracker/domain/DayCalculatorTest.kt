@@ -231,6 +231,32 @@ class DayCalculatorTest {
     }
 
     @Test
+    fun `several days in a row are one stretch, with a clock change in between`() {
+        val snapshot = snapshot(
+            record("Sleep", "2027-03-26T23:00", "2027-03-27T07:00"),
+            record("Work", "2027-03-28T09:00", "2027-03-28T17:00"),
+            record("Travel", "2027-03-29T23:00", "2027-03-30T01:00"),
+        )
+        val range = DayCalculator.rangeOf(
+            DateRange(LocalDate.parse("2027-03-27"), LocalDate.parse("2027-03-29")),
+            BERLIN,
+        )
+
+        val entries = DayCalculator.entriesIn(range, snapshot, minute("2027-04-05T10:00"))
+
+        assertEquals(71 * 60L, range.end - range.start)
+        val totals = entries.totals()
+        assertEquals(
+            listOf("Work" to 480L, "Sleep" to 420L, "Travel" to 60L),
+            totals.activities.map {
+                it.activity.name to
+                    it.minutes
+            },
+        )
+        assertEquals(71 * 60L - 960, totals.untracked)
+    }
+
+    @Test
     fun `a record without its activity is left out`() {
         val snapshot = snapshot(record("Work", "09:00", "10:00")).copy(activities = emptyList())
 

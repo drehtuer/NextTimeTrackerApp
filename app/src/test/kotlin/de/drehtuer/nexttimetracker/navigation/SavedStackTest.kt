@@ -25,6 +25,11 @@ class SavedStackTest {
             "day\nrecord SLEEPING new",
             "day\nactivity EDITING seven",
             "day\nsettings\nimport",
+            "day\nstatistics",
+            "day\nstatistics DECADE",
+            "day\nstatistics WEEK monday",
+            "day\nstatistics range 2027-03-01",
+            "day\nstatistics range 2027-03-02 2027-03-01",
         )
 
         for (text in unknown) {

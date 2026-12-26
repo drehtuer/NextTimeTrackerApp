@@ -1,12 +1,20 @@
 package de.drehtuer.nexttimetracker.navigation
 
+import de.drehtuer.nexttimetracker.domain.DateRange
 import de.drehtuer.nexttimetracker.domain.Minute
 import de.drehtuer.nexttimetracker.domain.MinuteRange
+import de.drehtuer.nexttimetracker.domain.PeriodChoice
+import de.drehtuer.nexttimetracker.domain.PeriodLength
 import de.drehtuer.nexttimetracker.domain.RecordTarget
 import java.time.LocalDate
 
 val DATE: LocalDate = LocalDate.parse("2027-03-01")
 val TIMES = MinuteRange(Minute(100), Minute(130))
+
+/** Every kind of period. */
+val PERIODS: List<PeriodChoice> = PeriodLength.entries.flatMap {
+    listOf(PeriodChoice.Calendar(it), PeriodChoice.Calendar(it, DATE))
+} + PeriodChoice.Range(DateRange(DATE, DATE.plusDays(9)))
 
 /** Harder to save than a real one. */
 const val ADDRESS = "content://files/My backup+1%20ä\n.txt"
@@ -34,7 +42,8 @@ val EVENTS: List<NavigationEvent> = listOf(
     NavigationEvent.Saved,
     NavigationEvent.Deleted,
     NavigationEvent.Discard,
-)
+    NavigationEvent.OpenStatistics,
+) + PERIODS.map(NavigationEvent::ChoosePeriod)
 
 /** Every stack that can be reached from [start]. */
 fun reachable(start: ScreenStack = START): Set<ScreenStack> {

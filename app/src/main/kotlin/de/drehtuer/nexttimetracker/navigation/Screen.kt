@@ -1,6 +1,8 @@
 package de.drehtuer.nexttimetracker.navigation
 
 import de.drehtuer.nexttimetracker.domain.MinuteRange
+import de.drehtuer.nexttimetracker.domain.PeriodChoice
+import de.drehtuer.nexttimetracker.domain.PeriodLength
 import de.drehtuer.nexttimetracker.domain.RecordTarget
 import java.time.LocalDate
 
@@ -22,6 +24,9 @@ sealed interface Screen {
     ) : Screen
 
     data object ActivityList : Screen
+
+    /** It begins with the current week. */
+    data class Statistics(val period: PeriodChoice = PeriodChoice.Calendar(PeriodLength.WEEK)) : Screen
 
     /** Without an [activityId] it creates an activity. */
     data class ActivityForm(val activityId: Long? = null, val state: ActivityFormState = ActivityFormState.EDITING) :
@@ -49,6 +54,10 @@ sealed interface NavigationEvent {
     data object OpenActivities : NavigationEvent
 
     data object OpenSettings : NavigationEvent
+
+    data object OpenStatistics : NavigationEvent
+
+    data class ChoosePeriod(val period: PeriodChoice) : NavigationEvent
 
     /** The user has chosen the file at [address]. */
     data class OpenImport(val address: String) : NavigationEvent

@@ -36,6 +36,8 @@ fun AppScreens(services: ScreenServices, navigation: Navigation = rememberNaviga
             is Screen.RecordForm -> RecordFormScreen(services, screen, send)
             Screen.ActivityList -> ActivityListScreen(services, send)
             is Screen.ActivityForm -> ActivityFormScreen(services, screen, send)
+            // Nothing opens the statistics yet: their screen waits for its design (change add-graphs, group 5).
+            is Screen.Statistics -> Unit
             Screen.Settings -> SettingsScreen(services, send)
             is Screen.Import -> ImportScreen(services, screen, send)
         }
