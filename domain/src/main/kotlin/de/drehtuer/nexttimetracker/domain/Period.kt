@@ -82,9 +82,12 @@ fun PeriodChoice.withLength(length: PeriodLength, today: LocalDate): PeriodChoic
 fun rangeChoice(first: LocalDate, last: LocalDate, today: LocalDate): PeriodChoice.Range? =
     if (first <= last && last <= today) PeriodChoice.Range(DateRange(first, last)) else null
 
-/** The current period is chosen without its date, so that it follows midnight. */
+/**
+ * The period that contains [date]. The current one is chosen without its date, so that it follows midnight, and a past
+ * one with its first day, so that the same period is always the same choice.
+ */
 private fun calendarPeriod(length: PeriodLength, date: LocalDate, today: LocalDate) =
-    PeriodChoice.Calendar(length, date.takeIf { it < length.unit.around(today).first })
+    PeriodChoice.Calendar(length, length.unit.around(date).first.takeIf { it < length.unit.around(today).first })
 
 /** What the graph divides the period into. */
 val PeriodChoice.step: CalendarUnit

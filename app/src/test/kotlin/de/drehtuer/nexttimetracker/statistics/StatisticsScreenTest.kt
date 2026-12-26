@@ -197,6 +197,20 @@ class StatisticsScreenTest {
     }
 
     @Test
+    fun `the length that is chosen already keeps the step, also in a past period`() {
+        usualWeek()
+        record("Work", "2027-02-10T08:00", "2027-02-10T10:00")
+        showOnly(month)
+        screen.click("Previous month")
+        select("Wed, 10 February")
+        val sent = screen.sent.size
+        tap("Month")
+        assertEquals(sent, screen.sent.size)
+        screen.shows("Wed, 10 February")
+        screen.hides("Whole month")
+    }
+
+    @Test
     fun `Hide an activity and show it again, in bars and lines`() {
         show()
         for (kind in listOf("Bars", "Lines")) {

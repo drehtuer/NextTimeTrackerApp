@@ -54,7 +54,7 @@ class StatisticsModelTest {
     fun `the period has its name, and leads to the ones beside it`() {
         val header = model().period
         assertEquals("1 – 7 March" to "This week", header.name to header.explanation)
-        assertEquals(PeriodChoice.Calendar(PeriodLength.WEEK, day(1).minusDays(1)), header.previous)
+        assertEquals(PeriodChoice.Calendar(PeriodLength.WEEK, day(1).minusWeeks(1)), header.previous)
         assertNull(header.next)
     }
 

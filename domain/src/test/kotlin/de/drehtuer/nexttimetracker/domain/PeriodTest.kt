@@ -141,6 +141,20 @@ class PeriodTest {
     }
 
     @Test
+    fun `a past period holds its first day, however it was reached`() {
+        val expected = mapOf(WEEK to "2027-03-08", MONTH to "2027-02-01", YEAR to "2026-01-01")
+
+        for ((length, first) in expected) {
+            val period = past(length, first)
+            assertEquals(period, current(length).previous(today))
+            assertEquals(period, assertNotNull(period.previous(today)).next(today))
+            for (day in listOf(period.days(today).first, period.days(today).last)) {
+                assertEquals(period, PeriodChoice.Calendar(length, day).withLength(length, today))
+            }
+        }
+    }
+
+    @Test
     fun `a range has no previous and no next one`() {
         assertNull(range("2027-02-01", "2027-02-28").previous(today))
         assertNull(range("2027-02-01", "2027-02-28").next(today))

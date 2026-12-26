@@ -40,6 +40,10 @@ Tasks marked "(device)" need the Pixel 10a. Tasks marked "(owner)" need the proj
 - [x] 7.3 (owner) (device) Compare a month with SimpleTimeTracker; verify that the totals agree (November 2026 agrees to the minute; in October, overlapping records of the same activity are counted once)
 - [x] 7.4 (device) Use the screen with TalkBack and at a font size of 200 %; verify that every step and every activity can be reached
 
+## 8. Architecture check
+
+- [x] 8.1 Let a past period always hold its first day, as `docs/architecture.adoc` says; verify with unit tests of every way to reach a past period, and with a Compose test that choosing the same length again keeps the selected step
+
 ## Workflow follow-up
 
 - Run openspec-verify-architecture before archiving.

@@ -50,7 +50,8 @@ one for each format. They all give the same model, so nothing else knows where t
 * `DayCalculator` turns a snapshot, a date, a time zone and the current minute into the entries and totals of a day, or
 into the totals of any range of days. It is a pure function and reads nothing itself.
 * `statistics` divides a `PeriodChoice` into steps, such as the days of a month, and lets `DayCalculator` count each of
-them and the whole period. A step is therefore counted by the same rules as the day view. It is a pure function too.
+them. A step is therefore counted by the same rules as the day view. The totals of the period are the sum of its steps.
+It is a pure function too.
 `:data`:: Stores everything in one Room database. It depends on `:domain`. Room is not visible outside this module, which
 the build enforces.
 `:app`:: Screens, the navigation between them, the Android clock and the wiring with Hilt. It depends on
@@ -58,8 +59,8 @@ the build enforces.
 * `ScreenServices` is all that a screen gets. It gives the snapshots to show, with the pending selection applied, and
 the use cases `Tracking`, `Activities`, `RecordEditing`, `Importing` and `Exporting`. It keeps `TrackerStore` to itself,
 so a screen cannot change data in another way. It also passes on `Documents`, and the `Clock` for the time that is left
-to undo and for the time zone of an import. What the user decided is carried out in a scope that lives as long as the
-app, so leaving a screen does not interrupt it.
+to undo and for the time zone of an import, and `background`, the dispatcher for long calculations. What the user decided
+is carried out in a scope that lives as long as the app, so leaving a screen does not interrupt it.
 * `Documents` reads and writes the files that the user chooses in Android's file picker. It decides nothing about their
 content.
 * The colours and icons of an imported file are matched to the keys of the app by a pure function in `:app`, because
