@@ -9,7 +9,7 @@ Tasks marked "(device)" need the Pixel 10a.
 
 ## 2. Checks on the phone
 
-- [ ] 2.1 (device) Select "Source code"; verify that the repository opens in the browser, and that back returns to the settings
+- [x] 2.1 (device) Select "Source code"; verify that the repository opens in the browser, and that back returns to the settings. Checked with Firefox
 
 ## Workflow follow-up
 
