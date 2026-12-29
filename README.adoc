@@ -3,8 +3,9 @@
 A time tracking app for Android: select what you are doing, and see where the day went.
 
 *Status:* in development. Tracking, correcting records, the day view, the statistics, the import from SimpleTimeTracker
-and the export as CSV work. What the app does is specified in link:openspec/specs/[openspec/specs/], and what is still
-being worked on in link:openspec/changes/[openspec/changes/].
+and the export as CSV work, and so do two widgets for the home screen: "Activities" to start, switch and stop
+activities, and "Day overview" to see what you tracked today. What the app does is specified in
+link:openspec/specs/[openspec/specs/], and what is still being worked on in link:openspec/changes/[openspec/changes/].
 
 == Goals
 
@@ -17,7 +18,7 @@ afterwards.
 When you open an exported CSV file in LibreOffice Calc, tick *Detect special numbers* in the import dialog. Otherwise
 Calc reads the times as text and cannot calculate with them.
 
-Planned as later changes: widgets, goals that respect the holidays in your calendars, and a backup to Nextcloud.
+Planned as later changes: goals that respect the holidays in your calendars, and a backup to Nextcloud.
 
 == Requirements
 

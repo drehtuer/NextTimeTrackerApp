@@ -25,4 +25,19 @@ class ManifestTest {
         val info = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
         assertFalse(info.requestedPermissions.orEmpty().any { it.startsWith("android.permission.") })
     }
+
+    @Test
+    fun `no other app can reach the widgets`() {
+        val info = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_RECEIVERS)
+        val own = info.receivers.orEmpty().filter { it.name.startsWith("de.drehtuer.nexttimetracker.") }
+        assertEquals(4, own.size)
+        assertFalse(own.any { it.exported })
+    }
+
+    @Test
+    fun `other apps can only open the app itself`() {
+        val info = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_ACTIVITIES)
+        val own = info.activities.orEmpty().filter { it.name.startsWith("de.drehtuer.nexttimetracker.") }
+        assertEquals(listOf(MainActivity::class.java.name), own.filter { it.exported }.map { it.name })
+    }
 }

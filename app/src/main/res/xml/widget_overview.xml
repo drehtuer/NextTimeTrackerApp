@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Never drawn again by time from here: WidgetUpdater does that. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_overview_description"
+    android:initialLayout="@layout/widget_loading"
+    android:minWidth="276dp"
+    android:minHeight="220dp"
+    android:minResizeWidth="203dp"
+    android:minResizeHeight="130dp"
+    android:previewLayout="@layout/widget_overview_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen|not_keyguard" />

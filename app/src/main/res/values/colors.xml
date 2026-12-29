@@ -2,4 +2,22 @@
 <resources>
     <!-- Behind the first frame, the same as `background` in the theme of Compose. -->
     <color name="background">#F8F8F8</color>
+
+    <!-- For the widgets, which cannot use the theme of Compose. The same as the roles of that name there. -->
+    <color name="primary">#00639B</color>
+    <color name="primary_container">#CFE5FF</color>
+    <color name="on_primary_container">#001D33</color>
+    <color name="surface_container">#EDEDED</color>
+    <color name="surface_container_high">#E4E4E4</color>
+    <color name="on_surface">#1B1B1B</color>
+    <color name="on_surface_variant">#474747</color>
+    <color name="outline">#767676</color>
+    <color name="inverse_surface">#303030</color>
+    <color name="inverse_on_surface">#F1F1F1</color>
+    <color name="inverse_primary">#99CBFF</color>
+
+    <!-- Of the activities in the previews of the widgets: blue, violet, and an icon on them. -->
+    <color name="widget_preview_work">#1276C7</color>
+    <color name="widget_preview_other">#5C4295</color>
+    <color name="widget_preview_icon">#FFFFFF</color>
 </resources>

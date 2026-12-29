@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        style="@style/WidgetText.TitleLarge"
+        android:text="@string/preview_today" />
+
+    <TextView
+        style="@style/WidgetText.BodyMedium"
+        android:text="@string/preview_as_of" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <ImageView
+            style="@style/WidgetSymbol"
+            android:backgroundTint="@color/widget_preview_other"
+            android:src="@drawable/ic_activity_sleep"
+            android:tint="@color/widget_preview_icon"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/WidgetText.TitleMedium"
+                android:text="@string/preview_sleep" />
+
+            <TextView
+                style="@style/WidgetText.BodyMedium"
+                android:text="@string/preview_sleep_times" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/WidgetText.TitleMedium"
+            android:text="@string/preview_sleep_duration" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row_running"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <ImageView
+            style="@style/WidgetSymbol"
+            android:backgroundTint="@color/widget_preview_work"
+            android:src="@drawable/ic_activity_work"
+            android:tint="@color/widget_preview_icon"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/WidgetText.TitleMedium"
+                android:text="@string/preview_work"
+                android:textColor="@color/on_primary_container" />
+
+            <TextView
+                style="@style/WidgetText.BodyMedium"
+                android:text="@string/preview_work_times"
+                android:textColor="@color/on_primary_container" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/WidgetText.TitleMedium"
+            android:text="@string/preview_work_duration"
+            android:textColor="@color/on_primary_container" />
+    </LinearLayout>
+</LinearLayout>

@@ -8,6 +8,7 @@ import de.drehtuer.nexttimetracker.domain.ClockReading
 import de.drehtuer.nexttimetracker.domain.EditPlan
 import de.drehtuer.nexttimetracker.domain.EditProblem
 import de.drehtuer.nexttimetracker.domain.PlanResult
+import de.drehtuer.nexttimetracker.domain.RecordEdit
 import de.drehtuer.nexttimetracker.domain.RecordEditing
 import de.drehtuer.nexttimetracker.domain.RecordTarget
 import de.drehtuer.nexttimetracker.domain.SaveRecordResult
@@ -60,15 +61,20 @@ class RecordEditor(private val records: RecordEditing) {
         draft = changed
     }
 
-    /** Asks first if other records would change. */
-    suspend fun save(): NavigationEvent? = draft?.let { goOn(records.plan(it.toEdit()), isConfirmed = false) }
+    /**
+     * Asks first if other records would change. Like the functions below, it takes what the form [shows]: the draft,
+     * and the end of a record that was stopped in the meantime.
+     */
+    suspend fun save(shows: RecordDraft? = draft): NavigationEvent? =
+        shows?.toEdit()?.let { goOn(it, records.plan(it), isConfirmed = false) }
 
     /** Saves what the user was asked. If saving would do something else by now, it asks again. */
-    suspend fun confirm(): NavigationEvent? = write(isConfirmed = true)
+    suspend fun confirm(shows: RecordDraft? = draft): NavigationEvent? =
+        shows?.let { write(it.toEdit(), isConfirmed = true) }
 
     /** After the end of the process, the question is still open, but not what it was about. */
-    suspend fun askAgain(): NavigationEvent? {
-        val result = draft?.takeIf { plan == null }?.let { records.plan(it.toEdit()) } ?: return null
+    suspend fun askAgain(shows: RecordDraft? = draft): NavigationEvent? {
+        val result = shows?.takeIf { plan == null }?.let { records.plan(it.toEdit()) } ?: return null
         plan = (result as? PlanResult.Planned)?.plan?.takeIf { it.effects.isNotEmpty() }
         return NavigationEvent.Rejected.takeIf { plan == null }
     }
@@ -78,32 +84,32 @@ class RecordEditor(private val records: RecordEditing) {
         NavigationEvent.Deleted
     }
 
-    private suspend fun write(isConfirmed: Boolean): NavigationEvent? {
-        val edit = draft?.toEdit() ?: return null
+    private suspend fun write(edit: RecordEdit, isConfirmed: Boolean): NavigationEvent? {
         val shown = plan ?: return null
         return when (val result = records.save(edit, shown)) {
             SaveRecordResult.Saved -> NavigationEvent.Saved
-            is SaveRecordResult.NotSaved -> goOn(result.result, isConfirmed)
+            is SaveRecordResult.NotSaved -> goOn(edit, result.result, isConfirmed)
         }
     }
 
-    private suspend fun goOn(result: PlanResult, isConfirmed: Boolean): NavigationEvent? = when (result) {
-        PlanResult.Missing -> {
-            isGone = true
-            NavigationEvent.Rejected
-        }
+    private suspend fun goOn(edit: RecordEdit, result: PlanResult, isConfirmed: Boolean): NavigationEvent? =
+        when (result) {
+            PlanResult.Missing -> {
+                isGone = true
+                NavigationEvent.Rejected
+            }
 
-        is PlanResult.Invalid -> {
-            problems = result.problems
-            NavigationEvent.Rejected
-        }
+            is PlanResult.Invalid -> {
+                problems = result.problems
+                NavigationEvent.Rejected
+            }
 
-        is PlanResult.Planned -> {
-            plan = result.plan
-            planHasChanged = isConfirmed
-            if (result.plan.effects.isEmpty()) write(isConfirmed) else NavigationEvent.AskForEffects
+            is PlanResult.Planned -> {
+                plan = result.plan
+                planHasChanged = isConfirmed
+                if (result.plan.effects.isEmpty()) write(edit, isConfirmed) else NavigationEvent.AskForEffects
+            }
         }
-    }
 
     companion object {
         fun saver(records: RecordEditing) = Saver<RecordEditor, List<String>>(

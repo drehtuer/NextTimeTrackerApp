@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <ListView
+        android:id="@+id/rows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="4dp"
+        android:listSelector="@android:color/transparent" />
+
+    <LinearLayout
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/empty_text"
+            style="@style/WidgetText.BodyLarge"
+            android:gravity="center"
+            android:importantForAccessibility="yes" />
+
+        <TextView
+            android:id="@+id/choose"
+            style="@style/WidgetText.Button" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/undo_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_undo"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="0dp">
+
+        <TextView
+            android:id="@+id/undo_text"
+            style="@style/WidgetText.BodyMedium"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:ellipsize="end"
+            android:importantForAccessibility="yes"
+            android:maxLines="2"
+            android:paddingVertical="8dp"
+            android:textColor="@color/inverse_on_surface" />
+
+        <TextView
+            android:id="@+id/undo"
+            style="@style/WidgetText.Button"
+            android:textColor="@color/inverse_primary" />
+    </LinearLayout>
+</LinearLayout>

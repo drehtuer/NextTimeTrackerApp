@@ -1,7 +1,9 @@
 package de.drehtuer.nexttimetracker
 
 import android.app.Application
+import android.content.res.Configuration
 import dagger.hilt.android.HiltAndroidApp
+import de.drehtuer.nexttimetracker.widget.WidgetUpdater
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +18,18 @@ class NextTimeTrackerApplication : Application() {
     @Inject
     lateinit var undoTimer: UndoTimer
 
+    @Inject
+    lateinit var widgetUpdater: WidgetUpdater
+
     override fun onCreate() {
         super.onCreate()
         scope.launch { undoTimer.run() }
+        scope.launch { widgetUpdater.run() }
+    }
+
+    /** Which layout of a widget fits depends on the font size. Without a process, this waits for the next update. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        scope.launch { widgetUpdater.update() }
     }
 }
