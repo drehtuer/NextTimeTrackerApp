@@ -14,6 +14,7 @@ flowchart LR
         TIMER["UndoTimer"]
         CLOCK["AndroidClock"]
         DOCS["Documents"]
+        WID["Widgets"]
     end
     subgraph domain[":domain (pure Kotlin)"]
         TRACK["Tracking"]
@@ -34,6 +35,8 @@ flowchart LR
     SERV --> TRACK & ACT & EDIT & IMP & EXP & PORTS
     SERV --> DOCS
     TIMER --> TRACK & PORTS
+    WID --> SERV
+    WID --> TRACK & DAY & PORTS
     TRACK & ACT & EDIT & IMP & EXP --> PORTS
     STORE -. implements .-> PORTS
     CLOCK -. implements .-> PORTS
@@ -68,6 +71,7 @@ only `:app` knows the keys.
 * What a screen says is worked out by pure functions, such as `trackRows`. The composables only draw it.
 * The graph is drawn on a canvas. Where its bars, lines, labels and symbols are is worked out by functions without a
 canvas. Above the drawing lies one element for each step, which takes the touches and is what a screen reader reads.
+* The widgets are drawn by the launcher and need no screen of the app; see <<_widgets>>.
 
 == Time
 
@@ -99,8 +103,8 @@ A key must never be renamed. One that the app does not know is shown as the defa
 * Untracked time is never stored. `DayCalculator` derives it from the gaps.
 
 The app sends the data nowhere: it has no network permission and is excluded from Android's cloud backup. It leaves the
-app only as a CSV file that the user saves, at a place the user chooses. Copying the data directly to a new phone, while
-that one is set up, is allowed on purpose.
+app only as a CSV file that the user saves, at a place the user chooses, and as what a widget shows, which Android and
+the launcher get to draw it. Copying the data directly to a new phone, while that one is set up, is allowed on purpose.
 
 == Selecting and undoing
 
@@ -155,8 +159,8 @@ the setting for how many activities can be tracked at a time.
 Events that are not drawn change nothing: selecting the activity whose start is pending, and undo, expire or settle in
 `Settled`.
 
-* *select* and *undo* come from the user. If the pending selection has expired, it is committed first (8 or 13), and the
-event is then handled in `Settled`.
+* *select* and *undo* come from the user, on a screen or in a widget. If the pending selection has expired, it is
+committed first (8 or 13), and the event is then handled in `Settled`.
 * *expire* means that the undo time is over. That is also the case if the clock shows a time before the selection.
 * *settle* is sent by actions that need complete records: changing whether several activities can be tracked, archiving or
 deleting an activity, opening, saving or deleting a record, and carrying out an import. They commit in
@@ -232,7 +236,8 @@ first day, and a range both of its days.
 
 *Relation to selecting and undoing:* the two state machines are independent, with one exception: opening `RecordForm` (2)
 sends _settle_. All other changes of screen leave the pending selection alone, so undo is offered on every screen until the
-undo time is over.
+undo time is over. A widget can send _select_ and _undo_ while any screen is open, so also a form can find that its record
+has changed or is gone.
 
 === Inside the forms
 
@@ -262,6 +267,10 @@ stateDiagram-v2
 `RecordEditor` holds what was entered and decides which of these events follows. What was entered survives the end of the
 process, but not the plan of effects: the open question is planned anew and asked again, and nothing is saved without it.
 If no other record is affected any more, the form returns to `Editing`.
+
+If the running record of an open form is stopped, for example in a widget, the form shows the real end as long as the user
+has not set one. This end is taken from the record each time and is not part of what was entered, so undoing the stop
+needs no event, and no state changes.
 
 `ActivityForm`:
 
@@ -322,12 +331,71 @@ Unlike the states of the forms, these are not part of the stack. Only `Done` and
 state. In every other state a restored screen starts at `Reading`, so a plan is never shown without having been
 calculated from the current records.
 
+== Widgets
+
+The launcher shows what the app sent it last, also while the app is not running. The widgets therefore hold no state of
+their own, and can be behind until the next update.
+
+`WidgetUpdater`:: Draws all widgets from one snapshot, and is the only one that does. It depends on `TrackerStore`,
+`Tracking`, `Clock` and `WidgetChoices`. What a widget says is worked out by pure functions, which build on those of the
+screens.
+`WidgetActionReceiver`:: Carries out a tap: select, undo, or switch the overview between entries and totals.
+`WidgetChoiceActivity`:: Lets the user choose the activities of a widget. The launcher or an empty
+widget opens it, and the launcher gets its result, so it is not part of `Navigation`. Until something is saved, the
+result is "cancelled", and the launcher places no widget. It shows the activities through `ScreenServices`, like a screen
+of the app, but writes only to `WidgetChoices`.
+`WidgetChoices`:: Keeps what was chosen for each widget.
+
+[source,mermaid]
+----
+sequenceDiagram
+    participant L as Launcher
+    participant R as WidgetActionReceiver
+    participant T as Tracking
+    participant U as WidgetUpdater
+    L->>R: tap (starts the process if needed)
+    R->>T: select or undo
+    T-->>R: committed or pending
+    R->>U: update
+    U->>T: commitExpired
+    U->>U: read snapshot and choices
+    U->>L: draw all widgets
+    U->>U: set the next refresh
+    U-->>R: done
+----
+
+An update has these causes, and all of them do the same:
+
+* a change in the store, which `WidgetUpdater` observes as long as the process lives. Only this process writes, so none is
+missed.
+* a tap, or a changed choice. Whoever changes a choice asks for the update, except when a widget is removed or restored:
+then there is nothing to draw, or Android asks for it.
+* a broadcast of Android: a widget was placed or restored, the phone has started, the app was updated, or the time or time
+zone was changed.
+* a change of the configuration, such as the font size, as long as the process lives. Otherwise it waits for the next
+update.
+* the refresh alarm.
+
+These rules hold for all of them:
+
+* Updates run one after the other, and each reads the current state itself. An older state can therefore never replace a
+newer one.
+* An expired selection is committed before drawing, so "Undo" is never drawn for one. An "Undo" that is still visible later
+does no harm: `Tracking` commits the selection first, and there is nothing left to undo.
+* There is at most one refresh alarm: for the end of the undo time or, if there is an overview, the next minute, whichever
+comes first. It is inexact and does not wake the phone, so it needs no permission, but can be late. The overview therefore
+says up to which minute it reaches, and the other widget shows no durations.
+* Tracking never depends on a widget or on the alarm. A widget that cannot be drawn keeps what it shows, and the others are
+still updated.
+* The receivers are not exported, so no other app can select an activity. The app requests no permission for the widgets. A
+test of the manifest checks both.
+
 == Interfaces between the modules
 
 === `TrackerStore`
 
 Declared in `:domain`, implemented by `RoomTrackerStore`. The use cases in `:domain` read and write through it. In `:app`,
-`ScreenServices` and `UndoTimer` only observe it.
+`ScreenServices` and `UndoTimer` only observe it, and so does `WidgetUpdater`.
 
 `observe`:: Emits a snapshot of activities, records of a time range, all running records whatever the range, the start
 of the first record, the settings and the pending selection, and a new one after each change. A snapshot always comes
@@ -340,7 +408,7 @@ at all. Each decision is made on what was read in the same transaction, which is
 Declared in `:domain`, implemented by `AndroidClock`. It gives the current time and time zone. Whoever collects its
 changes gets the current minute and time zone at once, and again whenever one of them changes. Without a collector it
 does no work. `:domain` uses it for every decision about time; in `:app`, `ScreenServices`, `UndoTimer`, the undo bar and
-the import screen use it.
+the import screen use it, and also `WidgetUpdater`.
 
 === `RecordEditing`
 
@@ -394,6 +462,19 @@ writing, hands it over as a stream and closes it. This runs on a background thre
 stream. A file that cannot be opened, read or written is an error the caller must handle; a file that could not be
 written completely may be left behind. The app does not ask Android to keep the access to a file, so reading it again
 later can fail.
+
+=== `WidgetChoices`
+
+Declared in `:app`, so that it can be faked. `WidgetUpdater` and `WidgetChoiceActivity` read it;
+`WidgetChoiceActivity`, `WidgetActionReceiver` and the providers of the widgets write it. For each widget, by the ID
+that Android gave it, it holds the IDs of the chosen activities, or whether the overview shows entries or totals.
+
+* It is stored apart from the database, because it belongs to the launcher of this phone and no rule in `:domain` uses it.
+It is excluded from the cloud backup like all other data.
+* It can hold activities that are archived or no longer exist. Readers skip them, and saving a choice keeps them, so that
+an activity comes back when it is restored. The database never uses an ID twice.
+* A widget without an entry is valid: nothing is chosen, and an overview shows entries. When a launcher restores its widgets
+under new IDs, the entries move along, separately for each kind of widget: a new ID can be the old one of the other kind.
 
 == Files
 

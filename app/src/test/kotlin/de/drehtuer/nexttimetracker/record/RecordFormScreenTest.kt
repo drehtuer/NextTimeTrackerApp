@@ -180,6 +180,138 @@ class RecordFormScreenTest {
         assertEquals(listOf("Work 12:30-13:00"), tracker.stored)
     }
 
+    /** "Work", running since 09:00 and opened. */
+    private fun showRunningWork() {
+        screen.prepare { addActivities("Work", "Lunch") }
+        tracker.at("11:50:00")
+        showStored(record("Work", "2027-03-01T09:00", null))
+        screen.shows("Still running")
+    }
+
+    /** Selects in a widget at 12:00, while the form is open. */
+    private fun selectInWidget(name: String) {
+        screen.prepare { select(name, "12:00:00") }
+        compose.waitForIdle()
+    }
+
+    private fun waitForUndo() {
+        screen.prepare { waitForUndo() }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `a record that is stopped in a widget shows its real end`() {
+        showRunningWork()
+        selectInWidget("Lunch")
+        for (step in listOf({}, ::waitForUndo)) {
+            step()
+            screen.hides("Still running", "Set an end")
+            screen.spoken("End time: 12:00").assertExists()
+            screen.shows("3 h")
+        }
+        screen.click("Back")
+        screen.shows("closed")
+    }
+
+    @Test
+    fun `a stopped record is saved with its real end, within the undo time and after it`() {
+        showRunningWork()
+        screen.click("Start 15 minutes earlier")
+        selectInWidget("Lunch")
+        screen.spoken("Start time: 08:45").assertExists()
+        screen.click("Save")
+        assertEquals(listOf("Work 08:45-12:00", "Lunch 12:00-"), tracker.stored)
+        screen.shows("closed")
+    }
+
+    @Test
+    fun `a stop that counts already is saved too`() {
+        showRunningWork()
+        screen.click("Start 15 minutes earlier")
+        selectInWidget("Work")
+        waitForUndo()
+        screen.click("Save")
+        assertEquals(listOf("Work 08:45-12:00"), tracker.stored)
+        screen.shows("closed")
+    }
+
+    @Test
+    fun `an end that was set before stays`() {
+        showRunningWork()
+        screen.text("Set an end").performClick()
+        compose.waitForIdle()
+        screen.click("End 5 minutes earlier")
+        selectInWidget("Lunch")
+        screen.spoken("End time: 11:45").assertExists()
+        screen.shows("2 h 45 min")
+    }
+
+    @Test
+    fun `if the stop is undone, it is still running`() {
+        showRunningWork()
+        screen.click("Start 15 minutes earlier")
+        selectInWidget("Lunch")
+        screen.prepare { tracking.undo() }
+        compose.waitForIdle()
+        screen.shows("Still running")
+        screen.click("Save")
+        assertEquals(listOf("Work 08:45-"), tracker.stored)
+    }
+
+    @Test
+    fun `the real end can be changed`() {
+        showRunningWork()
+        selectInWidget("Lunch")
+        screen.click("End 15 minutes earlier")
+        screen.prepare { tracking.undo() }
+        compose.waitForIdle()
+        screen.spoken("End time: 11:45").assertExists()
+        screen.click("Back")
+        screen.shows("Discard changes?")
+    }
+
+    @Test
+    fun `deleting a stopped record names its real times`() {
+        showRunningWork()
+        screen.click("Start 15 minutes earlier")
+        selectInWidget("Lunch")
+        screen.click("Delete")
+        screen.shows("Work, 09:00 – 12:00, is removed from the day. This cannot be undone.")
+        screen.confirm("Delete")
+        assertEquals(listOf("Lunch 12:00-"), tracker.stored)
+    }
+
+    @Test
+    fun `a record that was stopped at once is gone`() {
+        screen.prepare { addActivities("Work") }
+        tracker.at("12:00:00")
+        showStored(record("Work", "2027-03-01T12:00", null))
+        selectInWidget("Work")
+        screen.click("Save")
+        screen.shows("This record is gone")
+    }
+
+    @Test
+    fun `the real end is shown and used in the question after the end of the process`() {
+        screen.prepare { addActivities("Work", "Lunch") }
+        tracker.at("11:50:00")
+        record("Lunch", "2027-03-01T08:00", "2027-03-01T09:00")
+        val restoration = StateRestorationTester(compose)
+        var form = Screen.RecordForm(RecordTarget.Stored(record("Work", "2027-03-01T09:00", null)))
+        restoration.setContent {
+            NextTimeTrackerTheme { RecordFormScreen(screen.services, form) { screen.sent += it } }
+        }
+        screen.click("Start 15 minutes earlier")
+        selectInWidget("Work")
+        waitForUndo()
+        form = form.copy(state = RecordFormState.CONFIRM_EFFECTS)
+        restoration.emulateSavedInstanceStateRestore()
+        screen.spoken("End time: 12:00").assertExists()
+        screen.shows("Now 08:00 – 09:00", "08:00 – 08:45")
+        screen.confirm("Save")
+        assertEquals(listOf("Lunch 08:00-08:45", "Work 08:45-12:00"), tracker.stored)
+    }
+
     @Test
     fun `an entry that can still be undone is opened`() {
         screen.prepare {

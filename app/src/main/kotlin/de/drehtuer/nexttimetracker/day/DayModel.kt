@@ -52,7 +52,8 @@ data class EntryRow(
 ) {
     val times: String get() = "$start – $end"
 
-    val spoken: String
+    /** Without what selecting the entry does. */
+    val description: String
         get() = listOfNotNull(
             activity?.name ?: "Untracked",
             "$start to $end",
@@ -60,7 +61,9 @@ data class EntryRow(
             "running".takeIf { running },
             "began the day before".takeIf { beganBefore },
             "continues the next day".takeIf { continuesAfter },
-        ).joinToString() + if (activity == null) ". Add a record" else ""
+        ).joinToString()
+
+    val spoken: String get() = if (activity == null) "$description. Add a record" else description
 }
 
 /** What is running now, whichever day is shown. Without an [activity] nothing is. */

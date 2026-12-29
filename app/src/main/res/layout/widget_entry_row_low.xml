@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For a low widget: every text has one line, and the times have the whole width.
+     The symbol is a view of its own, because RemoteViews cannot give a compound drawable its background and colours. -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no">
+
+    <!-- Not the item itself, because a list can lose the taps on its items. See items() in WidgetViews. -->
+    <LinearLayout
+        android:id="@+id/row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_row"
+        android:focusable="true"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:padding="8dp"
+        tools:ignore="UselessParent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            tools:ignore="UseCompoundDrawables">
+
+            <ImageView
+                android:id="@+id/symbol"
+                style="@style/WidgetSymbol"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/name"
+                style="@style/WidgetText.TitleMedium"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/times"
+            style="@style/WidgetText.BodyMedium" />
+
+        <TextView
+            android:id="@+id/duration"
+            style="@style/WidgetText.TitleMedium" />
+    </LinearLayout>
+</FrameLayout>

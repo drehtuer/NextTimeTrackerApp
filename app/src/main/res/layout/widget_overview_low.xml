@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For a low widget or large fonts: the head has only one line, so that a whole entry fits below. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/as_of"
+            style="@style/WidgetText.BodyMedium"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:importantForAccessibility="yes" />
+
+        <ImageView
+            android:id="@+id/other_view"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="yes"
+            android:scaleType="center"
+            android:tint="@color/primary" />
+    </LinearLayout>
+
+    <include layout="@layout/widget_overview_content" />
+</LinearLayout>

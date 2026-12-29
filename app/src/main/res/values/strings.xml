@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_activities_description">Start, switch and stop activities</string>
+    <string name="widget_overview_description">What you tracked today</string>
+    <!-- What the previews of the widgets show. -->
+    <string name="preview_work" translatable="false">Work</string>
+    <string name="preview_lunch" translatable="false">Lunch</string>
+    <string name="preview_sleep" translatable="false">Sleep</string>
+    <string name="preview_since" translatable="false">since 12:30</string>
+    <string name="preview_today" translatable="false">Today</string>
+    <string name="preview_as_of" translatable="false">as of 13:10</string>
+    <string name="preview_work_times" translatable="false">12:30 – now</string>
+    <string name="preview_work_duration" translatable="false">40 min</string>
+    <string name="preview_sleep_times" translatable="false">00:00 – 07:00</string>
+    <string name="preview_sleep_duration" translatable="false">7 h</string>
+</resources>

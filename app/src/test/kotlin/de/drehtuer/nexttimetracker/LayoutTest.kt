@@ -40,6 +40,8 @@ import de.drehtuer.nexttimetracker.statistics.StatisticsScreen
 import de.drehtuer.nexttimetracker.track.TrackScreen
 import de.drehtuer.nexttimetracker.ui.ScreenServices
 import de.drehtuer.nexttimetracker.ui.TestScreen
+import de.drehtuer.nexttimetracker.widget.WidgetChoiceEnd
+import de.drehtuer.nexttimetracker.widget.WidgetChoiceScreen
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -148,6 +150,15 @@ private val ACTIVITIES = listOf(
         }
         CompositionLocalProvider(LocalUriHandler provides none) { SettingsScreen(services, send) }
     },
+)
+
+private val NO_END = WidgetChoiceEnd({}, {}, {})
+
+private val WIDGETS = listOf(
+    Sight("widget choice", then = { text("Lunch").performClick() }) { services, _ ->
+        WidgetChoiceScreen(services, setOf(id(LONG_NAME)), NO_END)
+    },
+    Sight("widget without a choice", {}) { services, _ -> WidgetChoiceScreen(services, emptySet(), NO_END) },
 )
 
 private val RECORDS = listOf(
@@ -346,8 +357,7 @@ class LayoutTest(private val sight: Sight, private val fontScale: Float) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
-        fun parameters(): List<Array<Any>> = (DAYS + ACTIVITIES + RECORDS + IMPORTS + STATISTICS).flatMap { sight ->
-            listOf(arrayOf(sight, 1f), arrayOf(sight, 2f))
-        }
+        fun parameters(): List<Array<Any>> = (DAYS + ACTIVITIES + WIDGETS + RECORDS + IMPORTS + STATISTICS)
+            .flatMap { sight -> listOf(arrayOf(sight, 1f), arrayOf(sight, 2f)) }
     }
 }

@@ -1,6 +1,7 @@
 package de.drehtuer.nexttimetracker.record
 
 import de.drehtuer.nexttimetracker.domain.ClockReading
+import de.drehtuer.nexttimetracker.domain.DayCalculator
 import de.drehtuer.nexttimetracker.domain.EditProblem
 import de.drehtuer.nexttimetracker.domain.EnteredTime
 import de.drehtuer.nexttimetracker.domain.Minute
@@ -71,6 +72,22 @@ fun draftOf(record: TimeRecord, zone: ZoneId) = RecordDraft(
     record.activityId,
     DraftTime.of(record.start, zone),
     record.end?.let { DraftTime.of(it, zone) },
+)
+
+/**
+ * With the end of [record], which is this one as it is now, if it was stopped while the form was open. An end that the
+ * user has set stays. The result is only for showing and saving: what the user entered must not contain this end, so
+ * that it disappears again if the stop is undone.
+ */
+fun RecordDraft.following(record: TimeRecord?, zone: ZoneId): RecordDraft {
+    val stopped = record?.takeIf { end == null && it.id == recordId }?.end ?: return this
+    return copy(end = DraftTime.of(stopped, zone))
+}
+
+/** The days in which a record with this [start] is found, also if the time zone has changed since it was opened. */
+fun daysAround(start: DraftTime, zone: ZoneId) = MinuteRange(
+    DayCalculator.rangeOf(start.date.minusDays(1), zone).start,
+    DayCalculator.rangeOf(start.date.plusDays(1), zone).end,
 )
 
 /** For a new record with known [times], or on [date], which is today if it is null. */

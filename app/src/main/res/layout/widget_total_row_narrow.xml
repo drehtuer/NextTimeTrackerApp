@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For a narrow widget or large fonts: the duration is below the name. -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no">
+
+    <!-- Not the item itself, because a list can lose the taps on its items. See items() in WidgetViews. -->
+    <LinearLayout
+        android:id="@+id/row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:padding="4dp"
+        tools:ignore="UselessParent">
+
+        <ImageView
+            android:id="@+id/symbol"
+            style="@style/WidgetSymbol"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/name"
+                style="@style/WidgetText.BodyLarge"
+                android:ellipsize="end"
+                android:maxLines="2" />
+
+            <TextView
+                android:id="@+id/duration"
+                style="@style/WidgetText.TitleMedium" />
+
+            <ProgressBar
+                android:id="@+id/bar"
+                style="@style/WidgetBar"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <ProgressBar
+                android:id="@+id/bar_untracked"
+                style="@style/WidgetBar"
+                android:progressDrawable="@drawable/widget_bar_untracked" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

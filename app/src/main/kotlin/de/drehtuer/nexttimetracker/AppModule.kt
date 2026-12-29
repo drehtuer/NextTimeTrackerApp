@@ -12,6 +12,11 @@ import de.drehtuer.nexttimetracker.domain.TrackerStore
 import de.drehtuer.nexttimetracker.domain.Tracking
 import de.drehtuer.nexttimetracker.ui.Documents
 import de.drehtuer.nexttimetracker.ui.ScreenServices
+import de.drehtuer.nexttimetracker.widget.AndroidWidgets
+import de.drehtuer.nexttimetracker.widget.StoredWidgetChoices
+import de.drehtuer.nexttimetracker.widget.WidgetActions
+import de.drehtuer.nexttimetracker.widget.WidgetChoices
+import de.drehtuer.nexttimetracker.widget.WidgetUpdater
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,4 +47,24 @@ object AppModule {
 
     @Provides
     fun undoTimer(store: TrackerStore, tracking: Tracking, clock: Clock) = UndoTimer(store, tracking, clock)
+
+    @Provides
+    @Singleton
+    fun widgetChoices(@ApplicationContext context: Context): WidgetChoices =
+        StoredWidgetChoices(context.getSharedPreferences("widgets", Context.MODE_PRIVATE))
+
+    /** Only one, because its updates must not overlap. */
+    @Provides
+    @Singleton
+    fun widgetUpdater(
+        @ApplicationContext context: Context,
+        store: TrackerStore,
+        tracking: Tracking,
+        clock: Clock,
+        choices: WidgetChoices,
+    ) = WidgetUpdater(store, tracking, clock, choices, AndroidWidgets(context))
+
+    @Provides
+    fun widgetActions(tracking: Tracking, choices: WidgetChoices, updater: WidgetUpdater) =
+        WidgetActions(tracking, choices, updater)
 }

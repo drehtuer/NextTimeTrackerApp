@@ -4,6 +4,7 @@ import de.drehtuer.nexttimetracker.domain.BERLIN
 import de.drehtuer.nexttimetracker.domain.ClockReading
 import de.drehtuer.nexttimetracker.domain.EditProblem
 import de.drehtuer.nexttimetracker.domain.EnteredTime
+import de.drehtuer.nexttimetracker.domain.LONDON
 import de.drehtuer.nexttimetracker.domain.MinuteRange
 import de.drehtuer.nexttimetracker.domain.Occurrence
 import de.drehtuer.nexttimetracker.domain.RecordEdit
@@ -12,8 +13,10 @@ import de.drehtuer.nexttimetracker.domain.minute
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.Test
 
 class RecordDraftTest {
@@ -55,6 +58,44 @@ class RecordDraftTest {
         assertEquals(RecordDraft(5, 7, start, null), draftOf(record, BERLIN))
         val ended = record.copy(end = minute("2027-03-01T12:00"))
         assertEquals(DraftTime(date, LocalTime.NOON), draftOf(ended, BERLIN).end)
+    }
+
+    @Test
+    fun `it follows its record exactly if only the record has an end`() {
+        val running = TimeRecord(5, 7, minute("2027-03-01T08:30"), null, BERLIN)
+        val stopped = running.copy(end = minute("2027-03-01T12:00"))
+        val open = draftOf(running, BERLIN)
+        val ended = open.copy(end = DraftTime(date, LocalTime.parse("11:45")))
+        val withoutTime = open.copy(end = DraftTime(date))
+        val new = newDraft(null, null, now)
+        val newRunning = new.copy(end = null)
+        for (entered in listOf(open, ended, withoutTime, new, newRunning)) {
+            for (record in listOf(running, stopped, stopped.copy(id = 6), null)) {
+                val follows = entered == open && record == stopped
+                val expected = if (follows) open.copy(end = DraftTime(date, LocalTime.NOON)) else entered
+                assertEquals(expected, entered.following(record, BERLIN), "$entered, $record")
+            }
+        }
+    }
+
+    @Test
+    fun `the end of a followed record is told in the current time zone`() {
+        val stopped = TimeRecord(5, 7, minute("2027-03-01T08:30"), minute("2027-03-01T12:00"), BERLIN)
+        val open = draftOf(stopped.copy(end = null), BERLIN)
+        assertEquals(DraftTime(date, LocalTime.parse("11:00")), open.following(stopped, LONDON).end)
+    }
+
+    @Test
+    fun `a record is found around its start, also in another time zone`() {
+        val start = DraftTime(date, LocalTime.parse("00:10"))
+        assertEquals(
+            MinuteRange(minute("2027-02-28T00:00"), minute("2027-03-03T00:00")),
+            daysAround(start, BERLIN),
+        )
+        val record = TimeRecord(5, 7, minute("2027-03-01T00:10"), minute("2027-03-01T00:20"), BERLIN)
+        for (zone in listOf("Pacific/Auckland", "Pacific/Honolulu")) {
+            assertTrue(record.touches(daysAround(start, ZoneId.of(zone))), zone)
+        }
     }
 
     @Test

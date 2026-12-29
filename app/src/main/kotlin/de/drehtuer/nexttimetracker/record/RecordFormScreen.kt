@@ -42,9 +42,13 @@ import de.drehtuer.nexttimetracker.ui.rememberActions
 /** Adds, changes or deletes a record. What was entered survives the end of the process. */
 @Composable
 fun RecordFormScreen(services: ScreenServices, screen: Screen.RecordForm, send: (NavigationEvent) -> Unit) {
-    val current by remember(services) { services.observe() }.collectAsStateWithLifecycle(null)
-    val shown = current ?: return
     val editor = rememberSaveable(saver = RecordEditor.saver(services.records)) { RecordEditor(services.records) }
+    val start = editor.initial?.start
+    val current by remember(services, start) {
+        // A record that is stopped while the form is open is no longer in every snapshot.
+        if (start == null) services.observe() else services.observe { daysAround(start, it.zone) }
+    }.collectAsStateWithLifecycle(null)
+    val shown = current ?: return
     val actions = rememberActions(services, send)
     LaunchedEffect(editor) { services.await { editor.open(screen, shown.now) } }
 
@@ -58,22 +62,36 @@ fun RecordFormScreen(services: ScreenServices, screen: Screen.RecordForm, send: 
             }
         }
     } else if (draft != null) {
+        val record = shown.snapshot.records.find { it.id == draft.recordId }
+        val form = draft.following(record, shown.now.zone)
         ScreenFrame(
             topBar = { TitleBar(title, back) },
-            bottomBar = { FormActions(editor, actions, canDelete = draft.recordId != null, send) },
-        ) { FormFields(editor, draft, shown) }
-        FormQuestions(screen.state, editor, actions, shown, send)
+            bottomBar = { FormActions(editor, actions, form, send) },
+        ) { FormFields(editor, draft, form, shown) }
+        when (screen.state) {
+            RecordFormState.EDITING -> Unit
+
+            RecordFormState.CONFIRM_DISCARD -> DiscardQuestion(send)
+
+            RecordFormState.CONFIRM_DELETE -> editor.initial?.let { opened ->
+                DeleteQuestion(opened.following(record, shown.now.zone), shown, send) {
+                    actions.carryOut(editor::delete)
+                }
+            }
+
+            RecordFormState.CONFIRM_EFFECTS -> AskAboutEffects(editor, actions, form, shown, send)
+        }
     }
 }
 
 @Composable
-private fun FormActions(editor: RecordEditor, actions: Actions, canDelete: Boolean, send: (NavigationEvent) -> Unit) {
+private fun FormActions(editor: RecordEditor, actions: Actions, form: RecordDraft, send: (NavigationEvent) -> Unit) {
     SpreadOrStack(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
         gapBelow = 4.dp,
         mainIsLast = true,
     ) {
-        if (canDelete) {
+        if (form.recordId != null) {
             TextAction(
                 "Delete",
                 { send(NavigationEvent.AskToDelete) },
@@ -81,12 +99,13 @@ private fun FormActions(editor: RecordEditor, actions: Actions, canDelete: Boole
                 colour = MaterialTheme.colorScheme.error,
             )
         }
-        FilledAction("Save", { actions.carryOut(editor::save) })
+        FilledAction("Save", { actions.carryOut { editor.save(form) } })
     }
 }
 
+/** Shows [form], but changes [draft], so that only an end that the user has changed becomes part of it. */
 @Composable
-private fun FormFields(editor: RecordEditor, draft: RecordDraft, shown: Shown) {
+private fun FormFields(editor: RecordEditor, draft: RecordDraft, form: RecordDraft, shown: Shown) {
     var choosesActivity by rememberSaveable { mutableStateOf(false) }
     val zone = shown.now.zone
 
@@ -106,14 +125,14 @@ private fun FormFields(editor: RecordEditor, draft: RecordDraft, shown: Shown) {
         TimeFields("Start", draft.start, messages(START_PROBLEMS, draft.start), shown.now) {
             editor.change(draft.copy(start = it))
         }
-        if (draft.end == null) {
+        if (form.end == null) {
             StillRunning(onSetEnd = { editor.change(draft.copy(end = DraftTime.of(shown.now.minute, zone))) })
         } else {
-            TimeFields("End", draft.end, messages(END_PROBLEMS, draft.end), shown.now) {
+            TimeFields("End", form.end, messages(END_PROBLEMS, form.end), shown.now) {
                 editor.change(draft.copy(end = it))
             }
         }
-        draftDurationText(draft, shown.now)?.let { duration ->
+        draftDurationText(form, shown.now)?.let { duration ->
             SideOrBelow(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 side = { Text(duration, style = MaterialTheme.typography.titleMedium.tabular()) },
@@ -139,49 +158,48 @@ private fun FormFields(editor: RecordEditor, draft: RecordDraft, shown: Shown) {
     }
 }
 
-/** The dialogs are states of the navigation, so the back gesture closes them first. */
+// The dialogs are states of the navigation, so the back gesture closes them first.
+
 @Composable
-private fun FormQuestions(
-    state: RecordFormState,
+private fun DiscardQuestion(send: (NavigationEvent) -> Unit) {
+    Question(
+        "Discard changes?",
+        "What you changed in this record is lost.",
+        confirm = "Discard",
+        onConfirm = { send(NavigationEvent.Discard) },
+        onCancel = { send(NavigationEvent.Back()) },
+        cancel = "Keep editing",
+    )
+}
+
+/** Names [stored], the record without what was entered. */
+@Composable
+private fun DeleteQuestion(stored: RecordDraft, shown: Shown, send: (NavigationEvent) -> Unit, onDelete: () -> Unit) {
+    val name = shown.snapshot.activities.find { it.id == stored.activityId }?.name.orEmpty()
+    Question(
+        "Delete this record?",
+        deleteText(name, stored, shown.now.zone),
+        confirm = "Delete",
+        onConfirm = onDelete,
+        onCancel = { send(NavigationEvent.Back()) },
+    )
+}
+
+@Composable
+private fun AskAboutEffects(
     editor: RecordEditor,
     actions: Actions,
+    form: RecordDraft,
     shown: Shown,
     send: (NavigationEvent) -> Unit,
 ) {
-    val cancel = { send(NavigationEvent.Back()) }
-    when (state) {
-        RecordFormState.EDITING -> Unit
-
-        RecordFormState.CONFIRM_DISCARD -> Question(
-            "Discard changes?",
-            "What you changed in this record is lost.",
-            confirm = "Discard",
-            onConfirm = { send(NavigationEvent.Discard) },
-            onCancel = cancel,
-            cancel = "Keep editing",
+    LaunchedEffect(editor) { actions.carryOut { editor.askAgain(form) } }
+    editor.plan?.let { plan ->
+        EffectsQuestion(
+            effectRows(plan, shown.snapshot.activities, shown.now.zone),
+            editor.planHasChanged,
+            onSave = { actions.carryOut { editor.confirm(form) } },
+            onCancel = { send(NavigationEvent.Back()) },
         )
-
-        RecordFormState.CONFIRM_DELETE -> editor.initial?.let { opened ->
-            val name = shown.snapshot.activities.find { it.id == opened.activityId }?.name.orEmpty()
-            Question(
-                "Delete this record?",
-                deleteText(name, opened, shown.now.zone),
-                confirm = "Delete",
-                onConfirm = { actions.carryOut(editor::delete) },
-                onCancel = cancel,
-            )
-        }
-
-        RecordFormState.CONFIRM_EFFECTS -> {
-            LaunchedEffect(editor) { actions.carryOut(editor::askAgain) }
-            editor.plan?.let { plan ->
-                EffectsQuestion(
-                    effectRows(plan, shown.snapshot.activities, shown.now.zone),
-                    editor.planHasChanged,
-                    onSave = { actions.carryOut(editor::confirm) },
-                    onCancel = cancel,
-                )
-            }
-        }
     }
 }
