@@ -30,6 +30,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,18 +53,21 @@ class WidgetReceiversTest {
     private val manager = AppWidgetManager.getInstance(app)
     private val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
     private var work = 0L
-    private var activityWidget = 0
-    private var overview = 0
+    private val activityWidget = 1
+    private val overview = 2
 
     @Before
     fun placeWidgets() {
         work = runBlocking {
             store.transaction { insertActivity(Activity(NOT_STORED, "Work", "blue", "work")) }
         }
-        activityWidget = shadowOf(manager).createWidget(ActivityWidgetProvider::class.java, R.layout.widget_loading)
-        overview = shadowOf(manager).createWidget(OverviewWidgetProvider::class.java, R.layout.widget_loading)
+        shadowOf(manager).place(app, activityWidget, ActivityWidgetProvider::class.java)
+        shadowOf(manager).place(app, overview, OverviewWidgetProvider::class.java)
         choices.chooseActivities(activityWidget, setOf(work))
     }
+
+    @After
+    fun endWork() = endBackgroundWork(app)
 
     private fun send(receiver: Class<out BroadcastReceiver>, action: String?) =
         app.sendBroadcast(Intent(action).setClass(app, receiver))
@@ -99,8 +103,9 @@ class WidgetReceiversTest {
         return last
     }
 
+    /** Null as long as the widget is not drawn. */
     private fun text(widget: Int, id: Int): String? =
-        shadowOf(manager).getViewFor(widget).findViewById<TextView>(id)?.text?.toString()
+        shadowOf(manager).getViewFor(widget)?.findViewById<TextView>(id)?.text?.toString()
 
     @Test
     fun `an update draws the widgets and plans the next one`() {

@@ -3,7 +3,6 @@ package de.drehtuer.nexttimetracker.widget
 import android.app.Activity
 import android.app.Application
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -25,6 +24,7 @@ import de.drehtuer.nexttimetracker.domain.NOT_STORED
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -47,10 +47,10 @@ class WidgetChoiceActivityTest {
 
     /** Android has reserved the widget, but not sent an update for it. */
     @Before
-    fun reserveWidget() {
-        val info = AppWidgetProviderInfo().apply { provider = ComponentName(app, ActivityWidgetProvider::class.java) }
-        shadowOf(manager).addBoundWidget(widgetId, info)
-    }
+    fun reserveWidget() = shadowOf(manager).place(app, widgetId, ActivityWidgetProvider::class.java)
+
+    @After
+    fun endWork() = endBackgroundWork(app)
 
     private fun addWork(): Long = runBlocking {
         openTrackerStore(app).transaction { insertActivity(Tracked(NOT_STORED, "Work", "blue", "work")) }
