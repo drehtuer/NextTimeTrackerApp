@@ -12,7 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-private val SCOPE = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+/** Outlives the receivers. Tests wait for what runs in it. */
+internal val SCOPE = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 /** Android may end the process once [work] is done, but not before. */
 private fun BroadcastReceiver.finishAfter(work: suspend () -> Unit) {

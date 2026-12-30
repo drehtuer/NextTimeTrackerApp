@@ -12,8 +12,8 @@ import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class NextTimeTrackerApplication : Application() {
-    /** Lives as long as the process. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /** Lives as long as the process. Only tests end it. */
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Inject
     lateinit var undoTimer: UndoTimer
